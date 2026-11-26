@@ -40,6 +40,23 @@ body {
   animation: page-in 640ms var(--ease-out) both;
 }
 
+/* A single light sweep introduces the page, then leaves for good. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20% -60%;
+  z-index: 200;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 42%,
+    rgba(107, 182, 255, 0.06) 48%,
+    rgba(155, 108, 255, 0.1) 51%,
+    transparent 58%
+  );
+  animation: page-sweep 1200ms var(--ease-out) 120ms both;
+}
+
 #root {
   position: relative;
   z-index: 1;

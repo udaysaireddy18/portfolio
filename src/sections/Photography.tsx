@@ -34,7 +34,7 @@ export function Photography() {
           <ul className="photo__grid">
             {photos.map((photo, index) => (
               <li
-                className={`photo__item reveal photo__item--${index % 6}`}
+                className={`photo__item reveal reveal--zoom photo__item--${index % 6}`}
                 key={photo.id}
                 style={{ ["--reveal-delay" as string]: `${(index % 6) * 70}ms` }}
               >
@@ -50,7 +50,7 @@ export function Photography() {
             <div className="photo__grid">
               {FRAMES.map((frame, index) => (
                 <li
-                  className={`photo__item photo__item--${index} reveal`}
+                  className={`photo__item photo__item--${index} reveal reveal--zoom`}
                   key={frame.id}
                   style={{ ["--reveal-delay" as string]: `${index * 70}ms` }}
                 >

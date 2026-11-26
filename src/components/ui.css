@@ -120,6 +120,12 @@
   animation: sheen 1.1s var(--ease-out);
 }
 
+/* Tilt cards keep a centred pivot so their hover tilt still feels natural. */
+.tilt-card.reveal,
+.tilt-card.reveal.is-visible {
+  transform-origin: 50% 50%;
+}
+
 /* ---------- Badges ---------- */
 
 .badge {
@@ -189,42 +195,75 @@
   margin-bottom: clamp(2.25rem, 1.5rem + 2.5vw, 3.75rem);
 }
 
+/* The heading animates its own children, so the wrapper only acts as the
+   scroll trigger — no double blur or fold. */
+.section-heading.reveal {
+  opacity: 1;
+  translate: none;
+  rotate: none;
+  scale: 1;
+  filter: none;
+}
+
 .section-heading__title {
   font-size: var(--fs-h2);
   letter-spacing: -0.045em;
   line-height: 1.02;
-  /* Masked reveal: the heading lifts out of its own baseline as it appears */
+  /* Masked reveal: the heading folds up and sharpens into place */
   opacity: 0;
   translate: 0 0.4em;
+  rotate: x 7deg;
   clip-path: inset(0 0 100% 0);
-  filter: blur(7px);
+  filter: blur(9px);
+  transform-origin: 50% 100%;
   transition:
-    opacity 560ms var(--ease-out),
-    translate 720ms var(--ease-out),
-    clip-path 720ms var(--ease-out),
-    filter 720ms var(--ease-out);
+    opacity 620ms var(--ease-out),
+    translate 900ms var(--ease-spring),
+    rotate 900ms var(--ease-spring),
+    clip-path 900ms var(--ease-spring),
+    filter 800ms var(--ease-out);
   transition-delay: 60ms;
 }
 
 .section-heading.is-visible .section-heading__title {
   opacity: 1;
   translate: 0 0;
+  rotate: 0deg;
   clip-path: inset(-0.18em -0.12em -0.24em -0.12em);
   filter: blur(0);
 }
 
 /* Animated gradient accent rule beneath the heading */
 .section-heading__rule {
+  position: relative;
   align-self: flex-start;
   width: clamp(3.5rem, 10vw, 6.5rem);
   height: 3px;
   border-radius: 3px;
-  background: var(--grad-accent);
+  background:
+    linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent),
+    var(--grad-accent);
+  background-size: 45% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: -60% 0, 0 0;
   box-shadow: 0 0 22px -2px rgba(155, 108, 255, 0.7);
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 820ms var(--ease-out);
+  transition: transform 1050ms var(--ease-spring);
   transition-delay: 220ms;
+  /* A bright photon travels along the rule after it draws in. */
+  animation: rule-shine 3.6s var(--ease-in-out) 400ms infinite;
+}
+
+@keyframes rule-shine {
+  0%,
+  55% {
+    background-position: -60% 0, 0 0;
+  }
+  82%,
+  100% {
+    background-position: 160% 0, 0 0;
+  }
 }
 
 .section-heading--center .section-heading__rule {

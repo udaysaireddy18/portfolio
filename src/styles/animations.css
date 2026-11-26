@@ -2,38 +2,75 @@
    Animation utilities — reveal, float, pulse, shimmer
    ============================================================= */
 
-/* Scroll reveal — driven by IntersectionObserver in useReveal */
+/* Scroll reveal — driven by IntersectionObserver in useReveal.
+   A shallow 3D fold + blur gives the entrance depth without relying on
+   transforms (hover effects own the `transform` property). */
 .reveal {
+  --reveal-x: 0px;
+  --reveal-y: 42px;
+  --reveal-angle: 6deg;
+  --reveal-scale: 0.955;
+  --reveal-blur: 10px;
+
   opacity: 0;
-  translate: 0 28px;
-  scale: 0.985;
-  filter: blur(7px);
+  translate: var(--reveal-x) var(--reveal-y);
+  rotate: x var(--reveal-angle);
+  scale: var(--reveal-scale);
+  filter: blur(var(--reveal-blur));
+  transform-origin: 50% 100%;
   transition:
-    opacity 760ms var(--ease-out),
-    translate 760ms var(--ease-out),
-    scale 760ms var(--ease-out),
-    filter 760ms var(--ease-out);
+    opacity 900ms var(--ease-out),
+    translate 1050ms var(--ease-spring),
+    rotate 1050ms var(--ease-spring),
+    scale 1050ms var(--ease-spring),
+    filter 900ms var(--ease-out);
   transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, translate;
+  will-change: opacity, translate, rotate, scale;
 }
 
 .reveal.is-visible {
   opacity: 1;
   translate: 0 0;
+  rotate: 0deg;
   scale: 1;
   filter: blur(0);
+  /* Release the compositor layer once the entrance has settled. */
+  will-change: auto;
 }
 
 .reveal--left {
-  translate: -30px 0;
+  --reveal-x: -56px;
+  --reveal-y: 12px;
+  rotate: y 8deg;
+  transform-origin: 0 50%;
 }
 
 .reveal--right {
-  translate: 30px 0;
+  --reveal-x: 56px;
+  --reveal-y: 12px;
+  rotate: y -8deg;
+  transform-origin: 100% 50%;
 }
 
 .reveal--scale {
-  scale: 0.94;
+  --reveal-scale: 0.9;
+  --reveal-blur: 18px;
+}
+
+/* Deeper fold for cards and visual blocks. */
+.reveal--flip {
+  --reveal-y: 30px;
+  --reveal-angle: 14deg;
+  --reveal-scale: 0.94;
+  --reveal-blur: 16px;
+}
+
+/* Card/photo zoom-in reveal. */
+.reveal--zoom {
+  --reveal-y: 22px;
+  --reveal-angle: 0deg;
+  --reveal-scale: 0.87;
+  --reveal-blur: 20px;
 }
 
 @keyframes float-y {
@@ -127,6 +164,16 @@
   }
 }
 
+/* One diagonal light sweep across the viewport on first paint */
+@keyframes page-sweep {
+  from {
+    transform: translate3d(-120%, 0, 0) skewX(-12deg);
+  }
+  to {
+    transform: translate3d(120%, 0, 0) skewX(-12deg);
+  }
+}
+
 /* A sheen that travels across the hairline dividers between sections */
 @keyframes divider-sheen {
   0%,
@@ -153,9 +200,15 @@
   z-index: 120;
 }
 
-/* ---------- Theme switch — circular reveal ---------- */
+/* ---------- Theme switch — soft radial bloom ---------- */
 /* Driven by the View Transitions API in useTheme. The new theme blooms
-   out of the centre of the toggle button. */
+   out of the toggle with a feathered edge instead of a hard circle. */
+
+@property --theme-radius {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -169,15 +222,28 @@
 
 ::view-transition-new(root) {
   z-index: 2;
-  animation: theme-reveal 700ms var(--ease-out) both;
+  animation: theme-reveal 950ms var(--ease-out) both;
+  -webkit-mask-image: radial-gradient(
+    circle at var(--theme-x, 100%) var(--theme-y, 0%),
+    #000 calc(var(--theme-radius) - 22vmax),
+    transparent var(--theme-radius)
+  );
+  mask-image: radial-gradient(
+    circle at var(--theme-x, 100%) var(--theme-y, 0%),
+    #000 calc(var(--theme-radius) - 22vmax),
+    transparent var(--theme-radius)
+  );
 }
 
 @keyframes theme-reveal {
-  from {
-    clip-path: circle(0 at var(--theme-x, 100%) var(--theme-y, 0%));
+  0% {
+    --theme-radius: 0px;
   }
-  to {
-    clip-path: circle(160vmax at var(--theme-x, 100%) var(--theme-y, 0%));
+  70% {
+    --theme-radius: 135vmax;
+  }
+  100% {
+    --theme-radius: 185vmax;
   }
 }
 
@@ -185,12 +251,14 @@
 
 @keyframes section-arrive {
   0% {
+    transform: translateX(-105%) scaleX(0.35);
     opacity: 0;
   }
-  16% {
+  18% {
     opacity: 1;
   }
   100% {
+    transform: translateX(105%) scaleX(1);
     opacity: 0;
   }
 }
@@ -214,6 +282,7 @@
   .reveal {
     opacity: 1;
     translate: none;
+    rotate: none;
     scale: 1;
     filter: none;
   }

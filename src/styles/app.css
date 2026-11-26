@@ -31,16 +31,26 @@ main > section + section::before {
   display: none;
 }
 
-/* Soft aurora wash that greets the section you jump to from the nav.
+/* Soft aurora beam that sweeps across the section you jump to from the nav.
    `scrollToSection` toggles `.is-arriving` for ~1.6s. */
 .section.is-arriving::after {
   content: "";
   position: absolute;
   inset: 0 var(--gutter) auto;
-  height: clamp(9rem, 24vh, 18rem);
+  height: 2px;
+  border-radius: 2px;
   pointer-events: none;
-  background: radial-gradient(60% 100% at 50% 0%, var(--grad-accent-soft), transparent 72%);
-  animation: section-arrive 1600ms var(--ease-out) both;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--blue-400),
+    var(--lav-400) 48%,
+    var(--rose-300),
+    transparent
+  );
+  box-shadow: 0 0 22px rgba(155, 108, 255, 0.55);
+  transform-origin: left center;
+  animation: section-arrive 1500ms var(--ease-out) both;
 }
 
 @media (max-width: 640px) {

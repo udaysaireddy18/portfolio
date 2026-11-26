@@ -389,8 +389,17 @@
 
 /* Links cascade in after the drawer panel lands. */
 .mobile-nav.is-open .mobile-nav__link {
-  animation: fade-up 480ms var(--ease-out) both;
-  animation-delay: calc(var(--i, 0) * 55ms + 90ms);
+  animation: drawer-link-in 620ms var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 60ms + 90ms);
+}
+
+@keyframes drawer-link-in {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+    rotate: x 14deg;
+    filter: blur(6px);
+  }
 }
 
 .mobile-nav__num {

@@ -31,7 +31,7 @@ export function Projects() {
             />
           ))}
 
-          <article className="project-teaser reveal" style={{ ["--reveal-delay" as string]: "160ms" }}>
+          <article className="project-teaser reveal reveal--flip" style={{ ["--reveal-delay" as string]: "160ms" }}>
             <span className="project-teaser__kicker mono">Always building</span>
             <h3 className="project-teaser__title">
               Experiments, practice &amp; <span className="grad-text">open source.</span>

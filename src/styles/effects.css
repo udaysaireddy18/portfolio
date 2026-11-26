@@ -19,6 +19,12 @@
   margin-bottom: -0.18em;
 }
 
+/* The trailing whitespace inside each inline-block is collapsed, so restore
+   the gaps between words explicitly. */
+.split__word:not(:last-child) {
+  margin-right: 0.24em;
+}
+
 .split__inner {
   display: inline-block;
   transform: translateY(115%);

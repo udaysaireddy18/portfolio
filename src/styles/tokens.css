@@ -66,6 +66,7 @@
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
   --dur-fast: 180ms;
   --dur: 340ms;
   --dur-slow: 800ms;
@@ -97,6 +98,28 @@
   --aurora-2: rgba(155, 108, 255, 0.18);
   --aurora-3: rgba(255, 140, 207, 0.12);
   --glow-cyan: rgba(142, 244, 255, 0.45);
+}
+
+/* A true spring curve where the browser supports linear() easing. */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(
+      0,
+      0.006 1.4%,
+      0.024 2.9%,
+      0.089 5.7%,
+      0.223 9.1%,
+      0.46 13.9%,
+      0.715 19.2%,
+      0.895 24.8%,
+      0.986 30.4%,
+      1.018 36.2%,
+      1.024 42.4%,
+      1.012 52.1%,
+      1.003 62.4%,
+      1
+    );
+  }
 }
 
 :root[data-theme="light"] {
