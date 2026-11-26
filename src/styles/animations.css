@@ -46,21 +46,6 @@
   }
 }
 
-@keyframes drift {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  33% {
-    transform: translate3d(4%, -6%, 0) scale(1.08);
-  }
-  66% {
-    transform: translate3d(-4%, 4%, 0) scale(0.96);
-  }
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
 @keyframes spin-slow {
   to {
     rotate: 360deg;
@@ -101,14 +86,6 @@
   animation: float-y 7s var(--ease-in-out) infinite;
 }
 
-.anim-drift {
-  animation: drift 26s var(--ease-in-out) infinite;
-}
-
-.anim-spin-slow {
-  animation: spin-slow 26s linear infinite;
-}
-
 .anim-pulse {
   animation: pulse-glow 4.5s var(--ease-in-out) infinite;
 }
@@ -147,24 +124,6 @@
 @keyframes page-in {
   from {
     opacity: 0;
-  }
-}
-
-/* Slow, seamless ambient drift of the background grid (moves exactly one tile) */
-@keyframes grid-drift {
-  to {
-    background-position: 68px 68px;
-  }
-}
-
-/* Breathing of the ambient page glows */
-@keyframes glow-pulse {
-  0%,
-  100% {
-    opacity: 0.75;
-  }
-  50% {
-    opacity: 1;
   }
 }
 

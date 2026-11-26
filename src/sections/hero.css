@@ -12,102 +12,6 @@
   isolation: isolate;
 }
 
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -3;
-  pointer-events: none;
-  background:
-    radial-gradient(40rem 30rem at 18% 18%, rgba(76, 141, 255, 0.16), transparent 64%),
-    radial-gradient(34rem 28rem at 82% 12%, rgba(155, 108, 255, 0.18), transparent 64%);
-}
-
-.particle-field {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-  mask-image: radial-gradient(ellipse 85% 70% at 50% 45%, #000 35%, transparent 88%);
-}
-
-.hero__orbs {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-}
-
-.hero__orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.75;
-}
-
-.hero__orb--a {
-  width: 32rem;
-  height: 32rem;
-  top: -10rem;
-  left: -8rem;
-  background: radial-gradient(circle, rgba(76, 141, 255, 0.28), transparent 68%);
-}
-
-.hero__orb--b {
-  width: 28rem;
-  height: 28rem;
-  bottom: -8rem;
-  right: -5rem;
-  background: radial-gradient(circle, rgba(155, 108, 255, 0.26), transparent 68%);
-  animation-delay: -9s;
-}
-
-.hero__orb--c {
-  width: 22rem;
-  height: 22rem;
-  top: 40%;
-  right: 16%;
-  background: radial-gradient(circle, rgba(255, 140, 207, 0.16), transparent 70%);
-  animation-delay: -17s;
-}
-
-:root[data-theme="light"] .hero__orb {
-  opacity: 0.5;
-  filter: blur(90px);
-}
-
-/* Abstract rotating ring element */
-.hero__ring {
-  position: absolute;
-  z-index: -1;
-  right: clamp(-10rem, -4vw, 1rem);
-  top: 50%;
-  transform: translateY(-50%);
-  width: clamp(21rem, 44vw, 40rem);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-
-.hero__ring-line {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px dashed var(--border-strong);
-  mask-image: conic-gradient(from 0deg, #000 10%, transparent 44%, #000 76%, transparent 100%);
-}
-
-.hero__ring-core {
-  position: absolute;
-  inset: 22%;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: radial-gradient(circle at 35% 30%, rgba(124, 108, 255, 0.16), transparent 70%);
-  box-shadow: inset 0 0 80px rgba(155, 108, 255, 0.14);
-}
-
 /* ---------- Content ---------- */
 
 .hero__inner {
@@ -587,11 +491,6 @@
     width: min(100%, 26rem);
   }
 
-  .hero__ring {
-    opacity: 0.4;
-    right: -14rem;
-  }
-
   .hero__float--a {
     left: 4%;
   }
@@ -613,10 +512,6 @@
 
   .hero__title {
     line-height: 1.02;
-  }
-
-  .hero__ring {
-    display: none;
   }
 
   .hero__stats {

@@ -24,7 +24,10 @@ html {
 
 body {
   min-height: 100dvh;
-  background: var(--bg);
+  /* One calm gradient — no grid, noise or animated layers. */
+  background-color: var(--bg);
+  background-image: radial-gradient(56rem 38rem at 50% -8%, var(--aurora-1), transparent 60%);
+  background-attachment: fixed;
   color: var(--text);
   font-family: var(--font-body);
   font-size: var(--fs-body);
@@ -35,39 +38,6 @@ body {
   transition: background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
   /* One-shot page-load fade */
   animation: page-in 640ms var(--ease-out) both;
-}
-
-/* Ambient aurora behind everything */
-body::before {
-  content: "";
-  position: fixed;
-  inset: -20%;
-  z-index: -2;
-  pointer-events: none;
-  background:
-    radial-gradient(42rem 32rem at 10% 6%, var(--aurora-1), transparent 62%),
-    radial-gradient(38rem 30rem at 88% 0%, var(--aurora-2), transparent 64%),
-    radial-gradient(46rem 34rem at 70% 88%, var(--aurora-3), transparent 66%),
-    radial-gradient(30rem 24rem at 22% 72%, rgba(142, 244, 255, 0.07), transparent 70%);
-  filter: blur(10px);
-  /* Ambient glows breathe very slowly */
-  animation: glow-pulse 16s var(--ease-in-out) infinite;
-}
-
-/* Fine technical grid, faded at the edges */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: radial-gradient(ellipse 110% 75% at 50% 0%, #000 18%, transparent 80%);
-  /* Seamless drift, one grid tile at a time */
-  animation: grid-drift 110s linear infinite;
 }
 
 #root {

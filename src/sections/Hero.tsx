@@ -1,6 +1,5 @@
 import { certifications, education, profile, projects } from "../data/portfolio";
 import { MagneticButton } from "../components/MagneticButton";
-import { ParticleField } from "../components/ParticleField";
 import { SocialLinks } from "../components/SocialLinks";
 import { HeroAvatar } from "../components/HeroAvatar";
 import { RoleRotator } from "../components/RoleRotator";
@@ -28,20 +27,6 @@ const stats = [
 export function Hero() {
   return (
     <section className="hero" id="home" aria-labelledby="hero-title">
-      <ParticleField />
-
-      {/* Abstract glowing orbs */}
-      <div className="hero__orbs" aria-hidden="true">
-        <span className="hero__orb hero__orb--a anim-drift" data-parallax="0.14" />
-        <span className="hero__orb hero__orb--b anim-drift" data-parallax="0.1" />
-        <span className="hero__orb hero__orb--c anim-drift" data-parallax="0.18" />
-      </div>
-
-      <div className="hero__ring" data-parallax="0.06" aria-hidden="true">
-        <span className="hero__ring-line anim-spin-slow" />
-        <span className="hero__ring-core" />
-      </div>
-
       <div className="container hero__inner">
         <div className="hero__copy">
           <div className="hero__topline reveal">
