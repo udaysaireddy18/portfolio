@@ -5,12 +5,14 @@
 /* Scroll reveal — driven by IntersectionObserver in useReveal */
 .reveal {
   opacity: 0;
-  translate: 0 26px;
+  translate: 0 28px;
   scale: 0.985;
+  filter: blur(7px);
   transition:
     opacity 760ms var(--ease-out),
     translate 760ms var(--ease-out),
-    scale 760ms var(--ease-out);
+    scale 760ms var(--ease-out),
+    filter 760ms var(--ease-out);
   transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, translate;
 }
@@ -19,6 +21,7 @@
   opacity: 1;
   translate: 0 0;
   scale: 1;
+  filter: blur(0);
 }
 
 .reveal--left {
@@ -191,6 +194,48 @@
   z-index: 120;
 }
 
+/* ---------- Theme switch — circular reveal ---------- */
+/* Driven by the View Transitions API in useTheme. The new theme blooms
+   out of the centre of the toggle button. */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+  animation: theme-reveal 700ms var(--ease-out) both;
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-x, 100%) var(--theme-y, 0%));
+  }
+  to {
+    clip-path: circle(160vmax at var(--theme-x, 100%) var(--theme-y, 0%));
+  }
+}
+
+/* ---------- Section arrival highlight ---------- */
+
+@keyframes section-arrive {
+  0% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 /* ---------- Reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -211,5 +256,11 @@
     opacity: 1;
     translate: none;
     scale: 1;
+    filter: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
   }
 }

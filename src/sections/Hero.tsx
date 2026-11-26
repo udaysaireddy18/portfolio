@@ -5,6 +5,7 @@ import { SocialLinks } from "../components/SocialLinks";
 import { HeroAvatar } from "../components/HeroAvatar";
 import { RoleRotator } from "../components/RoleRotator";
 import { SplitText } from "../components/SplitText";
+import { scrollToSection } from "../utils/scrollToSection";
 import {
   ArrowRightIcon,
   CameraIcon,
@@ -14,10 +15,6 @@ import {
   SendIcon,
 } from "../components/icons";
 import "./hero.css";
-
-function scrollTo(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-}
 
 const internship = education.find((item) => item.degree === "Internship");
 
@@ -85,11 +82,11 @@ export function Hero() {
           </p>
 
           <div className="hero__actions reveal" style={{ ["--reveal-delay" as string]: "440ms" }}>
-            <MagneticButton onClick={() => scrollTo("projects")}>
+            <MagneticButton onClick={() => scrollToSection("projects")}>
               Explore My Work
               <ArrowRightIcon width={17} height={17} />
             </MagneticButton>
-            <MagneticButton variant="ghost" onClick={() => scrollTo("contact")}>
+            <MagneticButton variant="ghost" onClick={() => scrollToSection("contact")}>
               Contact Me
               <SendIcon width={16} height={16} />
             </MagneticButton>
@@ -142,7 +139,7 @@ export function Hero() {
       <button
         type="button"
         className="hero__scroll"
-        onClick={() => scrollTo("about")}
+        onClick={() => scrollToSection("about")}
         aria-label="Scroll to About section"
       >
         <span className="hero__scroll-mouse" aria-hidden="true" />

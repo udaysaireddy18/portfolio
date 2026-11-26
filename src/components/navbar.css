@@ -387,6 +387,12 @@
   border-color: var(--border-strong);
 }
 
+/* Links cascade in after the drawer panel lands. */
+.mobile-nav.is-open .mobile-nav__link {
+  animation: fade-up 480ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 55ms + 90ms);
+}
+
 .mobile-nav__num {
   font-size: 0.68rem;
   color: var(--faint);

@@ -173,6 +173,12 @@
   font-size: var(--fs-xs);
 }
 
+/* Status messages pop in instead of silently swapping text. */
+.contact__status--done,
+.contact__status--error {
+  animation: fade-up 420ms var(--ease-out) both;
+}
+
 .contact__status--done {
   color: #a2c9a6;
 }

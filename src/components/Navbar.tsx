@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { navLinks, profile } from "../data/portfolio";
 import { useScrollSpy } from "../hooks/useScrollSpy";
+import { scrollToSection } from "../utils/scrollToSection";
 import { ThemeToggle } from "./ThemeToggle";
 import { ArrowUpRightIcon, CloseIcon, MenuIcon } from "./icons";
 import "./navbar.css";
@@ -70,7 +71,7 @@ export function Navbar() {
 
   const goTo = (id: string) => {
     closeMenu();
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollToSection(id);
   };
 
   // Move the sliding indicator under the active desktop link.

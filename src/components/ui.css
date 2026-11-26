@@ -197,10 +197,12 @@
   opacity: 0;
   translate: 0 0.4em;
   clip-path: inset(0 0 100% 0);
+  filter: blur(7px);
   transition:
     opacity 560ms var(--ease-out),
     translate 720ms var(--ease-out),
-    clip-path 720ms var(--ease-out);
+    clip-path 720ms var(--ease-out),
+    filter 720ms var(--ease-out);
   transition-delay: 60ms;
 }
 
@@ -208,6 +210,7 @@
   opacity: 1;
   translate: 0 0;
   clip-path: inset(-0.18em -0.12em -0.24em -0.12em);
+  filter: blur(0);
 }
 
 /* Animated gradient accent rule beneath the heading */
@@ -264,15 +267,18 @@
   font-size: var(--fs-lead);
   opacity: 0;
   translate: 0 14px;
+  filter: blur(5px);
   transition:
     opacity 620ms var(--ease-out),
-    translate 620ms var(--ease-out);
+    translate 620ms var(--ease-out),
+    filter 620ms var(--ease-out);
   transition-delay: 320ms;
 }
 
 .section-heading.is-visible .section-heading__lead {
   opacity: 1;
   translate: 0 0;
+  filter: blur(0);
 }
 
 /* ---------- Pending / placeholder panel ---------- */
