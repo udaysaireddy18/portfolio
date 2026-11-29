@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
+import { KineticText } from "./KineticText";
 
 interface SectionHeadingProps {
   eyebrow: string;
-  title: ReactNode;
+  title: ReactNode | string;
   lead?: ReactNode;
   align?: "start" | "center";
   /** Optional element rendered on the right side (e.g. a counter badge). */
@@ -31,7 +32,11 @@ export function SectionHeading({ eyebrow, title, lead, align = "start", aside, i
         {aside}
       </div>
       <h2 className="section-heading__title" id={id}>
-        {title}
+        {typeof title === "string" ? (
+          <KineticText text={title} delay={80} step={38} />
+        ) : (
+          title
+        )}
       </h2>
       <span className="section-heading__rule" aria-hidden="true" />
       {lead ? <p className="section-heading__lead">{lead}</p> : null}

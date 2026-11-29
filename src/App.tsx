@@ -2,6 +2,7 @@ import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
 import { TechMarquee } from "./components/TechMarquee";
 import { BackToTop } from "./components/BackToTop";
+import { CursorFollower } from "./components/CursorFollower";
 import { Hero } from "./sections/Hero";
 import { About } from "./sections/About";
 import { Skills } from "./sections/Skills";
@@ -11,6 +12,7 @@ import { Achievements } from "./sections/Achievements";
 import { Contact } from "./sections/Contact";
 import { useScrollReveal } from "./hooks/useScrollReveal";
 import { useParallax } from "./hooks/useParallax";
+import { useScrollStage } from "./hooks/useScrollStage";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/animations.css";
@@ -22,6 +24,8 @@ export default function App() {
   useScrollReveal();
   // Drifts elements marked `data-parallax` as the page scrolls.
   useParallax();
+  // Feeds chapter numerals and velocity skew from live scroll position.
+  useScrollStage();
 
   return (
     <>
@@ -45,6 +49,7 @@ export default function App() {
       <Footer />
 
       <BackToTop />
+      <CursorFollower />
     </>
   );
 }

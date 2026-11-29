@@ -15,7 +15,8 @@ export function Projects() {
       <div className="container">
         <SectionHeading
           eyebrow="Work"
-          title={<span id="projects-heading">Featured Project</span>}
+          title="Featured Project"
+          id="projects-heading"
           lead="Real projects, built to learn. Open any card for the full showcase — overview, features, architecture and roadmap."
           aside={<span className="badge">{projects.length} featured</span>}
         />

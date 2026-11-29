@@ -54,6 +54,68 @@
   letter-spacing: -0.015em;
 }
 
+/* ---------- Character-level kinetic typography ---------- */
+
+.kinetic {
+  display: inline-block;
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+
+.kinetic__chars {
+  display: inline-block;
+  transform-style: preserve-3d;
+}
+
+.kinetic__char,
+.kinetic__space {
+  display: inline-block;
+  vertical-align: top;
+}
+
+.kinetic__char {
+  /* Each glyph gets its own clipping plane so it can fold up out of nowhere. */
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  transform-style: preserve-3d;
+}
+
+.kinetic__clip {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(105%) rotateX(-82deg) translateZ(-30px);
+  transform-origin: 50% 100%;
+  filter: blur(9px);
+  transition:
+    transform 1150ms var(--ease-spring),
+    opacity 620ms var(--ease-out),
+    filter 900ms var(--ease-out);
+  transition-delay: var(--d, 0ms);
+  will-change: transform, opacity, filter;
+}
+
+.kinetic.is-inview .kinetic__clip {
+  opacity: 1;
+  transform: translateY(0) rotateX(0deg) translateZ(0);
+  filter: blur(0);
+}
+
+/* A hovered headline splits into faint blue/violet ghosts — like light
+   passing through a prism — without moving the actual glyphs. */
+.kinetic:hover .kinetic__clip {
+  text-shadow:
+    -0.035em 0 rgba(107, 182, 255, 0.55),
+    0.035em 0 rgba(255, 140, 207, 0.45);
+}
+
+.kinetic__char--em em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
 /* ---------- Rotating role text ---------- */
 
 .role-rotator {
@@ -257,6 +319,16 @@
     transform: none;
     opacity: 1;
     filter: none;
+  }
+
+  .kinetic__clip {
+    transform: none;
+    opacity: 1;
+    filter: none;
+  }
+
+  .kinetic:hover .kinetic__clip {
+    text-shadow: none;
   }
 
   .role-rotator__item,

@@ -142,7 +142,8 @@ export function About() {
       <div className="container about">
         <SectionHeading
           eyebrow="About"
-          title={<span id="about-heading">About Me</span>}
+          title="About Me"
+          id="about-heading"
           lead={profile.about[0]}
         />
 

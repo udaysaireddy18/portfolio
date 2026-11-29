@@ -1,0 +1,89 @@
+/* =============================================================
+   Precision cursor — a spring-lagged ring and an instant dot.
+   Purely decorative; never captures pointer events.
+   ============================================================= */
+
+.cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  contain: strict;
+}
+
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--text-strong);
+  box-shadow: 0 0 12px rgba(107, 182, 255, 0.9);
+  translate: -100px -100px;
+}
+
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1px solid rgba(181, 163, 230, 0.85);
+  border-radius: 50%;
+  background: rgba(155, 108, 255, 0.05);
+  box-shadow: 0 0 22px -6px rgba(155, 108, 255, 0.7);
+  translate: -100px -100px;
+  scale: 1;
+  transition:
+    scale 520ms var(--ease-spring),
+    border-color var(--dur) var(--ease-out),
+    background-color var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out);
+}
+
+.cursor-ring.is-active {
+  scale: 1.85;
+  border-color: rgba(107, 182, 255, 0.95);
+  background: rgba(107, 182, 255, 0.1);
+  box-shadow: 0 0 34px -4px rgba(107, 182, 255, 0.8);
+}
+
+.cursor-label {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--accent-text);
+  opacity: 0;
+  scale: 0.7;
+  transition:
+    opacity 220ms var(--ease-out),
+    scale 380ms var(--ease-spring);
+}
+
+.cursor-label.is-visible {
+  opacity: 1;
+  scale: 1;
+}
+
+:root[data-theme="light"] .cursor-dot {
+  background: #10131f;
+}
+
+:root[data-theme="light"] .cursor-ring {
+  border-color: rgba(90, 67, 180, 0.8);
+  background: rgba(106, 80, 196, 0.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-ring,
+  .cursor-label {
+    transition: none;
+  }
+}

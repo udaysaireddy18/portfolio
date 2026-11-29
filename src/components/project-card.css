@@ -82,6 +82,59 @@
     rgba(255, 255, 255, 0.6);
 }
 
+/* A slow scan passes through the app preview, like a screen being read. */
+.project-card__preview::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 38%,
+    rgba(107, 182, 255, 0.03) 46%,
+    rgba(155, 108, 255, 0.16) 50%,
+    rgba(107, 182, 255, 0.03) 54%,
+    transparent 62%
+  );
+  translate: 0 -110%;
+  animation: preview-scan 5.2s linear infinite;
+}
+
+.project-card__inner:hover .project-card__preview::after {
+  animation-duration: 1.9s;
+}
+
+@keyframes preview-scan {
+  to {
+    translate: 0 110%;
+  }
+}
+
+/* The mock rows breathe on their own depth layers so the preview never
+   reads as a flat screenshot. */
+.preview__main > * {
+  animation: preview-drift 6.5s var(--ease-in-out) infinite;
+}
+
+.preview__main > :nth-child(2) {
+  animation-delay: -1.8s;
+}
+
+.preview__main > :nth-child(3) {
+  animation-delay: -3.6s;
+}
+
+@keyframes preview-drift {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -2px;
+  }
+}
+
 .preview__bar {
   display: flex;
   align-items: center;

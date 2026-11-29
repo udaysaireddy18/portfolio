@@ -11,7 +11,8 @@ export function Education() {
       <div className="container">
         <SectionHeading
           eyebrow="Education"
-          title={<span id="education-heading">Academic Path</span>}
+          title="Academic Path"
+          id="education-heading"
           lead="Where the foundations come from — and what I'm learning right now."
           aside={<span className="badge">{education.length} qualifications</span>}
         />

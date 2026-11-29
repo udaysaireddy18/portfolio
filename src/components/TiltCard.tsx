@@ -9,6 +9,8 @@ interface TiltCardProps {
   max?: number;
   /** Optional glow that follows the cursor via CSS custom props. */
   glow?: boolean;
+  /** Label shown by the precision cursor while hovering this card. */
+  cursorLabel?: string;
   as?: "div" | "article" | "li";
 }
 
@@ -22,6 +24,7 @@ export function TiltCard({
   style,
   max = 7,
   glow = true,
+  cursorLabel,
   as = "div",
 }: TiltCardProps) {
   const ref = useRef<HTMLElement>(null);
@@ -52,6 +55,7 @@ export function TiltCard({
       ref={ref as never}
       className={`tilt-card ${glow ? "tilt-card--glow" : ""} ${className}`.trim()}
       style={style}
+      data-cursor={cursorLabel}
       onPointerMove={handleMove}
       onPointerLeave={reset}
     >

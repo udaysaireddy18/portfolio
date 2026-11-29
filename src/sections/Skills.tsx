@@ -29,7 +29,8 @@ export function Skills() {
       <div className="container">
         <SectionHeading
           eyebrow="Toolkit"
-          title={<span id="skills-heading">Technical Skills</span>}
+          title="Technical Skills"
+          id="skills-heading"
           lead="Languages, data tools and the workflow I use to turn ideas into working software. Categories only — no invented proficiency scores."
           aside={
             <span className="badge">
@@ -47,6 +48,7 @@ export function Skills() {
               className="skills__col reveal"
               style={{ ["--reveal-delay" as string]: `${categoryIndex * 70}ms` }}
               max={7}
+              cursorLabel="SKILLS"
             >
               <div className="skills__card glass">
                 <span className="skills__watermark mono" aria-hidden="true">
@@ -81,7 +83,7 @@ export function Skills() {
 
         <ol className="skills__flow reveal" aria-label="How I work">
           {["Learn", "Build", "Refine", "Ship"].map((step, index) => (
-            <li className="skills__flow-step" key={step}>
+            <li className="skills__flow-step" key={step} style={{ ["--i" as string]: index }}>
               <span className="skills__flow-num mono" aria-hidden="true">
                 0{index + 1}
               </span>

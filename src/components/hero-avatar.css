@@ -330,6 +330,15 @@
 
 .boy__pupil {
   fill: #1b2340;
+  /* The hero writes --hero-px / --hero-py on pointer move, so the character
+     quietly looks at the cursor instead of staring straight ahead. */
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: translate(
+    calc(var(--hero-px, 0) * 2.4px),
+    calc(var(--hero-py, 0) * 1.8px)
+  );
+  transition: transform 260ms var(--ease-out);
 }
 
 .boy__spark-dot {

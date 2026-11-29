@@ -201,6 +201,57 @@
   box-shadow: var(--bevel), var(--depth-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  overflow: hidden;
+}
+
+/* A pulse travels along the process line, tying the four steps together. */
+.skills__flow::before {
+  content: "";
+  position: absolute;
+  left: 1.25rem;
+  right: 1.25rem;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-strong) 12%, var(--border-strong) 88%, transparent);
+  pointer-events: none;
+}
+
+.skills__flow::after {
+  content: "";
+  position: absolute;
+  left: 2%;
+  top: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lav-300);
+  box-shadow: 0 0 14px 3px rgba(155, 108, 255, 0.75);
+  animation: flow-pulse 4.6s var(--ease-in-out) infinite;
+  pointer-events: none;
+}
+
+@keyframes flow-pulse {
+  0%,
+  8% {
+    left: 2%;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  94%,
+  100% {
+    left: 97%;
+    opacity: 0;
+  }
+}
+
+.skills__flow.is-visible .skills__flow-step {
+  animation: pop 520ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 110ms);
 }
 
 .skills__flow-step {

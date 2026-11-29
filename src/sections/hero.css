@@ -151,26 +151,22 @@
   translate: calc(var(--hero-px) * -5px) calc(var(--hero-py) * -3px);
 }
 
-/* Gradient is applied per word so the split spans clip it correctly. */
-.hero__title-line--accent .split__inner {
+/* Gradient is applied per glyph so each clipping plane cuts the colour. */
+.hero__title-line--accent .kinetic__clip {
   background: var(--grad-accent);
-  background-size: 220% auto;
+  background-size: 280% auto;
   background-position: 0% center;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: text-shine 8s linear infinite;
+  animation: text-shine 9s linear infinite;
+  animation-delay: calc(var(--d, 0ms) * -1);
 }
 
-.hero__title-line--accent .split__highlight {
-  display: inline-block;
-  background: var(--grad-accent);
-  background-size: 220% auto;
-  background-position: 0% center;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: text-shine 8s linear infinite;
+.hero .kinetic:hover .kinetic__clip {
+  text-shadow:
+    -0.04em 0 rgba(107, 182, 255, 0.5),
+    0.04em 0 rgba(255, 140, 207, 0.42);
 }
 
 :root[data-theme="light"] .hero__title-line {
@@ -489,6 +485,32 @@
 
 .hero__stage:hover .hero__stage-spot {
   opacity: 0.72;
+}
+
+/* A radar-like light sweeps the orbital planes on its own, so the stage
+   feels alive even before the pointer enters it. */
+.hero__stage-scan {
+  position: absolute;
+  inset: 5%;
+  z-index: 1;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 66deg,
+    rgba(107, 182, 255, 0.03) 72deg,
+    rgba(155, 108, 255, 0.2) 79deg,
+    rgba(255, 255, 255, 0.32) 82deg,
+    transparent 88deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 56%, #000 60%, #000 94%, transparent 98%);
+  mask-image: radial-gradient(circle, transparent 56%, #000 60%, #000 94%, transparent 98%);
+  mix-blend-mode: screen;
+  animation: spin-slow 7.5s linear infinite;
+  pointer-events: none;
+}
+
+.count-up {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Satellites ride inside the tilted orbital planes, making the depth legible

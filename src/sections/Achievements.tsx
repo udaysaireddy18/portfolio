@@ -4,6 +4,7 @@ import { certificationCategories, certifications } from "../data/portfolio";
 import type { Certification, CertificationCategory } from "../data/types";
 import { CertificateViewer } from "../components/CertificateViewer";
 import { SectionHeading } from "../components/SectionHeading";
+import { TiltCard } from "../components/TiltCard";
 import {
   ArrowUpRightIcon,
   AwardIcon,
@@ -83,7 +84,8 @@ export function Achievements() {
       <div className="container">
         <SectionHeading
           eyebrow="Credentials"
-          title={<span id="achievements-heading">Certifications &amp; Achievements</span>}
+          title="Certifications & Achievements"
+          id="achievements-heading"
           lead="Continuous learning, practical skills, and milestones that shape my journey in technology."
           aside={
             <span className="badge">
@@ -111,8 +113,11 @@ export function Achievements() {
                 : undefined;
 
               return (
-                <li
-                  className="cert__card glass"
+                <TiltCard
+                  as="li"
+                  className="cert__card glass reveal"
+                  cursorLabel="VIEW"
+                  glow={false}
                   key={cert.id}
                   style={{ ["--reveal-delay" as string]: `${index * 70}ms` }}
                 >
@@ -176,7 +181,7 @@ export function Achievements() {
                       </a>
                     )}
                   </div>
-                </li>
+                </TiltCard>
               );
             })}
           </ol>

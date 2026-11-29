@@ -5,7 +5,8 @@ import { MagneticButton } from "../components/MagneticButton";
 import { SocialLinks } from "../components/SocialLinks";
 import { HeroAvatar } from "../components/HeroAvatar";
 import { RoleRotator } from "../components/RoleRotator";
-import { SplitText } from "../components/SplitText";
+import { KineticText } from "../components/KineticText";
+import { CountUp } from "../components/CountUp";
 import { scrollToSection } from "../utils/scrollToSection";
 import {
   ArrowRightIcon,
@@ -94,10 +95,10 @@ export function Hero() {
 
           <h1 className="hero__title" id="hero-title">
             <span className="hero__title-line">
-              <SplitText text="Building with code." delay={120} step={70} />
+              <KineticText text="Building with code." delay={120} step={48} />
             </span>
             <span className="hero__title-line hero__title-line--accent">
-              <SplitText text="Capturing with creativity." highlight="creativity." delay={240} step={85} />
+              <KineticText text="Capturing with creativity." highlight="creativity." delay={240} step={52} />
             </span>
           </h1>
 
@@ -132,7 +133,9 @@ export function Hero() {
                 key={stat.label}
                 style={{ ["--i" as string]: index }}
               >
-                <dt className="hero__stat-value">{stat.value}</dt>
+                <dt className="hero__stat-value">
+                  <CountUp value={stat.value} />
+                </dt>
                 <dd className="hero__stat-label">{stat.label}</dd>
               </div>
             ))}
@@ -141,6 +144,7 @@ export function Hero() {
 
         <div
           className="hero__stage reveal"
+          data-cursor="MOVE"
           style={{ ["--reveal-delay" as string]: "300ms" }}
         >
           <div className="hero__stage-inner" ref={stageRef}>
@@ -148,6 +152,7 @@ export function Hero() {
             <span className="hero__stage-beam" aria-hidden="true" />
             <span className="hero__platform" aria-hidden="true" />
             <span className="hero__stage-spot" aria-hidden="true" />
+            <span className="hero__stage-scan" aria-hidden="true" />
 
             <div className="hero__orbit hero__orbit--a" aria-hidden="true">
               <span className="hero__stage-ring" />

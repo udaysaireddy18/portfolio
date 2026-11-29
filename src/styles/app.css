@@ -4,8 +4,51 @@
 
 /* Sections contain the horizontal drift of their reveal animations so that
    offset elements can never widen the page on small screens. */
+main {
+  counter-reset: chapter;
+}
+
 .section {
+  --section-progress: 0.5;
+  --scroll-velocity: 0;
+
+  counter-increment: chapter;
   overflow-x: clip;
+}
+
+/* Each chapter carries a huge ghost numeral that drifts against the scroll
+   and brightens while the section is centered. */
+.section-heading {
+  position: relative;
+  isolation: isolate;
+}
+
+.section-heading::before {
+  content: counter(chapter, decimal-leading-zero);
+  position: absolute;
+  right: -0.04em;
+  top: -0.62em;
+  z-index: -1;
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 15vw, 12rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.09em;
+  color: var(--text-strong);
+  opacity: 0.026;
+  translate: calc((var(--section-progress, 0.5) - 0.5) * -90px) 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.section.is-current .section-heading::before {
+  opacity: 0.055;
+}
+
+/* Scroll velocity gently shears the headline — the page has weight. */
+.section-heading__title {
+  transform: skewY(calc(var(--scroll-velocity, 0) * -1.4deg));
+  transform-origin: 50% 100%;
 }
 
 /* Sections separated by a soft hairline that fades toward the edges and

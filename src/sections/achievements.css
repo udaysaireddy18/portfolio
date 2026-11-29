@@ -13,9 +13,7 @@
 /* ---------- Card ---------- */
 
 .cert__card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
+  height: 100%;
   padding: clamp(1.2rem, 1rem + 0.7vw, 1.6rem);
   border-radius: var(--radius);
   overflow: hidden;
@@ -23,15 +21,17 @@
     linear-gradient(155deg, rgba(255, 255, 255, 0.05), transparent 55%),
     var(--surface);
   box-shadow: var(--bevel), var(--depth-shadow);
-  /* `backwards` (not `both`) so the finished animation releases the
-     transform and the hover lift below still applies. */
-  animation: cert-slide-in 620ms var(--ease-out) backwards;
-  animation-delay: var(--reveal-delay, 0ms);
   transition:
-    transform var(--dur) var(--ease-out),
     border-color var(--dur) var(--ease-out),
     box-shadow var(--dur) var(--ease-out),
     background-color var(--dur) var(--ease-out);
+}
+
+.cert__card .tilt-card__surface {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  height: 100%;
 }
 
 .cert__card.glass {
@@ -52,27 +52,6 @@
 .cert__card:hover::after,
 .cert__card:focus-within::after {
   opacity: 1;
-}
-
-/* Alternate the entrance direction so the grid sweeps in from both sides.
-   `overflow-x: clip` on the page keeps the sideways travel from adding
-   horizontal scrollbars. */
-.cert__card:nth-child(even) {
-  animation-name: cert-slide-in--right;
-}
-
-@keyframes cert-slide-in {
-  from {
-    opacity: 0;
-    transform: translate3d(-46px, 14px, 0) rotate(-1.2deg) scale(0.97);
-  }
-}
-
-@keyframes cert-slide-in--right {
-  from {
-    opacity: 0;
-    transform: translate3d(46px, 14px, 0) rotate(1.2deg) scale(0.97);
-  }
 }
 
 /* Soft accent halo that fades in around the card on hover. */
@@ -104,7 +83,6 @@
 
 .cert__card.glass:hover,
 .cert__card.glass:focus-within {
-  transform: translateY(-6px);
   border-color: var(--border-strong);
   background: var(--surface-hover);
   box-shadow: var(--bevel-strong), var(--depth-shadow-hover), var(--shadow-glow);

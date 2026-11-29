@@ -16,7 +16,7 @@ export function ProjectCard({ project, index, onOpen, style }: ProjectCardProps)
   const extraTech = project.technologies.length - previewTech.length;
 
   return (
-    <TiltCard as="article" className="project-card reveal reveal--flip" max={8} style={style}>
+    <TiltCard as="article" className="project-card reveal reveal--flip" max={8} cursorLabel="OPEN" style={style}>
       <div className={`project-card__inner glass ${project.featured ? "project-card__inner--featured" : ""}`.trim()}>
         <span className="project-card__glow" aria-hidden="true" />
 
