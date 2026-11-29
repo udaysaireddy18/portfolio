@@ -33,7 +33,7 @@ export const profile = {
   ],
   contactLead: "Have an idea, project, collaboration, or simply want to connect? Feel free to reach out.",
   email: "udaysaireddy181@gmail.com",
-  url: "https://udaysaireddy18.github.io",
+  url: "https://udaysaireddy.dev",
 } as const;
 
 export const socials: SocialLink[] = [

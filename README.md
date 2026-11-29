@@ -193,7 +193,7 @@ src/
 
 `index.html` carries the title, meta description, canonical link, Open Graph and
 Twitter card metadata, a theme-color meta tag and JSON-LD `Person` structured
-data. Update the `https://udaysaireddy18.github.io/` URLs there if you deploy
+data. Update the `https://udaysaireddy.dev/` URLs there if you deploy
 somewhere else.
 
 ## Performance
