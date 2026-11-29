@@ -51,12 +51,15 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--bg-elev);
-  transition: border-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+  box-shadow: var(--bevel), 0 10px 20px -18px rgba(3, 5, 14, 0.9);
+  transition: border-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out);
 }
 
 .about__facts > div:hover {
   border-color: var(--border-strong);
   transform: translateY(-3px);
+  box-shadow: var(--bevel-strong), var(--depth-shadow);
 }
 
 .about__facts dt {
@@ -265,6 +268,10 @@
     width: 8rem;
     opacity: 0.35;
   }
+
+  .about__visual .about__editor {
+    transform: none;
+  }
 }
 
 /* ---------- "What I do" bento strip ---------- */
@@ -284,8 +291,9 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.045), transparent 62%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.05), transparent 62%),
     var(--surface);
+  box-shadow: var(--bevel), var(--depth-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   overflow: hidden;
@@ -308,7 +316,7 @@
 .about__pillar:hover {
   transform: translateY(-4px);
   border-color: var(--border-strong);
-  box-shadow: var(--shadow-glow);
+  box-shadow: var(--bevel-strong), var(--depth-shadow-hover), var(--shadow-glow);
 }
 
 .about__pillar-icon {
@@ -353,8 +361,15 @@
   opacity: 0.7;
 }
 
-.about__editor {
-  box-shadow: var(--shadow-glow);
+.about__visual .about__editor {
+  box-shadow: var(--bevel), var(--depth-shadow-hover), var(--shadow-glow);
+  transform: perspective(1200px) rotateY(-6deg) rotateX(2deg);
+  transform-origin: 50% 50%;
+  transition: transform 700ms var(--ease-spring), box-shadow var(--dur) var(--ease-out);
+}
+
+.about__visual:hover .about__editor {
+  transform: perspective(1200px) rotateY(-2deg) rotateX(0.5deg);
 }
 
 @media (min-width: 760px) {

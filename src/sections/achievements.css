@@ -20,8 +20,9 @@
   border-radius: var(--radius);
   overflow: hidden;
   background:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.045), transparent 55%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.05), transparent 55%),
     var(--surface);
+  box-shadow: var(--bevel), var(--depth-shadow);
   /* `backwards` (not `both`) so the finished animation releases the
      transform and the hover lift below still applies. */
   animation: cert-slide-in 620ms var(--ease-out) backwards;
@@ -31,6 +32,10 @@
     border-color var(--dur) var(--ease-out),
     box-shadow var(--dur) var(--ease-out),
     background-color var(--dur) var(--ease-out);
+}
+
+.cert__card.glass {
+  box-shadow: var(--bevel), var(--depth-shadow);
 }
 
 .cert__card::after {
@@ -97,12 +102,12 @@
   pointer-events: none;
 }
 
-.cert__card:hover,
-.cert__card:focus-within {
+.cert__card.glass:hover,
+.cert__card.glass:focus-within {
   transform: translateY(-6px);
   border-color: var(--border-strong);
   background: var(--surface-hover);
-  box-shadow: var(--shadow-glow);
+  box-shadow: var(--bevel-strong), var(--depth-shadow-hover), var(--shadow-glow);
 }
 
 .cert__card:hover::before,

@@ -10,6 +10,8 @@
   place-items: center;
   padding: clamp(0.75rem, 0.4rem + 1.6vw, 2.5rem);
   background: var(--scrim);
+  perspective: 1600px;
+  perspective-origin: 50% 40%;
   backdrop-filter: blur(9px);
   -webkit-backdrop-filter: blur(9px);
   animation: pm-fade 260ms var(--ease-out) both;
@@ -29,14 +31,16 @@
   border-radius: var(--radius-lg);
   background: var(--surface-strong);
   overflow: hidden;
-  animation: pm-rise 420ms var(--ease-out) both;
-  box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.9);
+  animation: pm-rise 560ms var(--ease-spring) both;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 0 rgba(0, 0, 0, 0.4),
+    0 40px 90px -40px rgba(0, 0, 0, 0.9), 0 80px 130px -70px rgba(96, 80, 220, 0.5);
+  transform-origin: 50% 100%;
 }
 
 @keyframes pm-rise {
   from {
     opacity: 0;
-    transform: translateY(22px) scale(0.985);
+    transform: perspective(1200px) translateY(34px) translateZ(-70px) rotateX(9deg) scale(0.97);
   }
 }
 
@@ -218,14 +222,17 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--bg-elev);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 16px -14px rgba(0, 0, 0, 0.9);
   color: var(--muted);
   font-size: var(--fs-sm);
-  transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
 }
 
 .pm__features li:hover {
   border-color: var(--border-strong);
-  transform: translateX(4px);
+  transform: translateX(4px) translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 14px 24px -16px rgba(0, 0, 0, 0.9);
 }
 
 .pm__feature-num {
@@ -290,6 +297,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--bg-elev);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 20px -18px rgba(0, 0, 0, 0.9);
   transition: border-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out),
     box-shadow var(--dur) var(--ease-out);
 }
@@ -297,7 +305,8 @@
 .pm__arch-nodes li:hover {
   border-color: var(--border-strong);
   transform: translateY(-3px);
-  box-shadow: 0 16px 34px -24px rgba(123, 160, 218, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 18px 32px -22px rgba(0, 0, 0, 0.9),
+    0 16px 34px -24px rgba(123, 160, 218, 0.42);
 }
 
 .pm__arch-label {

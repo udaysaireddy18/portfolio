@@ -46,7 +46,7 @@ export function Skills() {
               key={category.id}
               className="skills__col reveal"
               style={{ ["--reveal-delay" as string]: `${categoryIndex * 70}ms` }}
-              max={5}
+              max={7}
             >
               <div className="skills__card glass">
                 <span className="skills__watermark mono" aria-hidden="true">

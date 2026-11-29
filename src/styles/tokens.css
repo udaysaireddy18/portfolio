@@ -71,6 +71,17 @@
   --dur: 340ms;
   --dur-slow: 800ms;
 
+  /* 3D depth system — shared by hero stage, cards, nav and modal */
+  --perspective: 1200px;
+  --bevel: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.38);
+  --bevel-strong: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -2px 0 rgba(0, 0, 0, 0.46);
+  --depth-shadow: 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 0 rgba(0, 0, 0, 0.32),
+    0 3px 0 rgba(0, 0, 0, 0.16), 0 22px 40px -26px rgba(3, 5, 14, 0.9),
+    0 44px 70px -52px rgba(3, 5, 14, 0.9);
+  --depth-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.09), 0 2px 0 rgba(0, 0, 0, 0.34),
+    0 4px 0 rgba(0, 0, 0, 0.18), 0 30px 54px -26px rgba(3, 5, 14, 0.9),
+    0 60px 96px -56px rgba(96, 80, 220, 0.55);
+
   /* Dark theme (default) — inky navy with a blue undertone */
   --bg: #080a14;
   --bg-deep: #05060d;
@@ -158,6 +169,16 @@
   --shadow: 0 22px 44px -30px rgba(45, 58, 104, 0.32);
   --shadow-glow: 0 0 0 1px rgba(92, 80, 196, 0.18), 0 24px 54px -32px rgba(92, 80, 196, 0.42);
   --shadow-accent: 0 18px 46px -22px rgba(106, 80, 196, 0.4);
+
+  /* Lighter, softer physical depth for the light theme */
+  --bevel: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(60, 70, 120, 0.1);
+  --bevel-strong: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -2px 0 rgba(60, 70, 120, 0.14);
+  --depth-shadow: 0 1px 0 rgba(255, 255, 255, 0.92), 0 2px 0 rgba(74, 86, 140, 0.1),
+    0 3px 0 rgba(74, 86, 140, 0.06), 0 22px 38px -28px rgba(45, 58, 104, 0.38),
+    0 44px 68px -54px rgba(45, 58, 104, 0.3);
+  --depth-shadow-hover: 0 1px 0 rgba(255, 255, 255, 1), 0 2px 0 rgba(74, 86, 140, 0.12),
+    0 4px 0 rgba(74, 86, 140, 0.08), 0 30px 50px -28px rgba(45, 58, 104, 0.4),
+    0 58px 92px -56px rgba(92, 80, 196, 0.34);
   --scrim: rgba(236, 238, 246, 0.78);
   --particle: rgba(92, 110, 196, 0.38);
 

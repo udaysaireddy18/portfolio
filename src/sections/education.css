@@ -71,10 +71,15 @@
   border-radius: var(--radius);
   overflow: hidden;
   background:
-    linear-gradient(155deg, rgba(255, 255, 255, 0.045), transparent 55%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.05), transparent 55%),
     var(--surface);
+  box-shadow: var(--bevel), var(--depth-shadow);
   transition: transform var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out),
     box-shadow var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out);
+}
+
+.edu__card.glass {
+  box-shadow: var(--bevel), var(--depth-shadow);
 }
 
 .edu__index {
@@ -103,11 +108,11 @@
   opacity: 1;
 }
 
-.edu__card:hover,
-.edu__card:focus-visible {
+.edu__card.glass:hover,
+.edu__card.glass:focus-visible {
   transform: translateY(-5px);
   border-color: var(--border-strong);
-  box-shadow: var(--shadow-glow);
+  box-shadow: var(--bevel-strong), var(--depth-shadow-hover), var(--shadow-glow);
 }
 
 .edu__card-glow {

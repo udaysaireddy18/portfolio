@@ -8,6 +8,8 @@ interface SplitTextProps {
   delay?: number;
   /** Extra delay added per word. */
   step?: number;
+  /** Optional word rendered with an editorial serif emphasis. */
+  highlight?: string;
 }
 
 /**
@@ -16,7 +18,14 @@ interface SplitTextProps {
  * reads the sentence normally. Reduced-motion users see it immediately
  * (handled in effects.css).
  */
-export function SplitText({ text, className = "", as: Tag = "span", delay = 0, step = 60 }: SplitTextProps) {
+export function SplitText({
+  text,
+  className = "",
+  as: Tag = "span",
+  delay = 0,
+  step = 60,
+  highlight,
+}: SplitTextProps) {
   const ref = useRef<HTMLElement>(null);
   const [inView, setInView] = useState(false);
 
@@ -43,7 +52,11 @@ export function SplitText({ text, className = "", as: Tag = "span", delay = 0, s
       {words.map((word, index) => (
         <span className="split__word" key={`${word}-${index}`}>
           <span className="split__inner" style={{ ["--d" as string]: `${delay + index * step}ms` }}>
-            {word}
+            {highlight && word === highlight ? (
+              <em className="split__highlight">{word}</em>
+            ) : (
+              word
+            )}
           </span>
           {index < words.length - 1 ? " " : ""}
         </span>

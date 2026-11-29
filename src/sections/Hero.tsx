@@ -1,4 +1,6 @@
+import { useRef, type PointerEvent as ReactPointerEvent } from "react";
 import { certifications, education, profile, projects } from "../data/portfolio";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import { MagneticButton } from "../components/MagneticButton";
 import { SocialLinks } from "../components/SocialLinks";
 import { HeroAvatar } from "../components/HeroAvatar";
@@ -25,8 +27,53 @@ const stats = [
 ];
 
 export function Hero() {
+  const heroRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+
+  /**
+   * Pointer-driven 3D parallax for the whole hero. The copy drifts on a
+   * shallow layer, the stage leans as one pod, and the spotlight follows the
+   * cursor across the avatar — so the scene reads as a real volume.
+   */
+  const handleHeroMove = (event: ReactPointerEvent<HTMLElement>) => {
+    if (reduced || event.pointerType === "touch" || !heroRef.current || !stageRef.current) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const px = (event.clientX - rect.left) / rect.width;
+    const py = (event.clientY - rect.top) / rect.height;
+
+    heroRef.current.style.setProperty("--hero-px", `${((px - 0.5) * 2).toFixed(3)}`);
+    heroRef.current.style.setProperty("--hero-py", `${((py - 0.5) * 2).toFixed(3)}`);
+
+    stageRef.current.style.setProperty("--stage-ry", `${((px - 0.5) * 11).toFixed(2)}deg`);
+    stageRef.current.style.setProperty("--stage-rx", `${((0.5 - py) * 9).toFixed(2)}deg`);
+    stageRef.current.style.setProperty("--stage-x", `${((px - 0.5) * 30).toFixed(2)}px`);
+    stageRef.current.style.setProperty("--stage-y", `${((py - 0.5) * 22).toFixed(2)}px`);
+    stageRef.current.style.setProperty("--stage-spot-x", `${(px * 100).toFixed(2)}%`);
+    stageRef.current.style.setProperty("--stage-spot-y", `${(py * 100).toFixed(2)}%`);
+  };
+
+  const resetHero = () => {
+    heroRef.current?.style.setProperty("--hero-px", "0");
+    heroRef.current?.style.setProperty("--hero-py", "0");
+    if (!stageRef.current) return;
+    stageRef.current.style.setProperty("--stage-ry", "0deg");
+    stageRef.current.style.setProperty("--stage-rx", "0deg");
+    stageRef.current.style.setProperty("--stage-x", "0px");
+    stageRef.current.style.setProperty("--stage-y", "0px");
+    stageRef.current.style.setProperty("--stage-spot-x", "50%");
+    stageRef.current.style.setProperty("--stage-spot-y", "50%");
+  };
+
   return (
-    <section className="hero" id="home" aria-labelledby="hero-title">
+    <section
+      ref={heroRef}
+      className="hero"
+      id="home"
+      aria-labelledby="hero-title"
+      onPointerMove={handleHeroMove}
+      onPointerLeave={resetHero}
+    >
       <div className="container hero__inner">
         <div className="hero__copy">
           <div className="hero__topline reveal">
@@ -47,13 +94,10 @@ export function Hero() {
 
           <h1 className="hero__title" id="hero-title">
             <span className="hero__title-line">
-              <SplitText text="Building with code." />
+              <SplitText text="Building with code." delay={120} step={70} />
             </span>
-            <span
-              className="hero__title-line hero__title-line--accent grad-text grad-text--shine reveal"
-              style={{ ["--reveal-delay" as string]: "240ms" }}
-            >
-              Capturing with <em>creativity.</em>
+            <span className="hero__title-line hero__title-line--accent">
+              <SplitText text="Capturing with creativity." highlight="creativity." delay={240} step={85} />
             </span>
           </h1>
 
@@ -82,8 +126,12 @@ export function Hero() {
           </div>
 
           <dl className="hero__stats reveal" style={{ ["--reveal-delay" as string]: "620ms" }}>
-            {stats.map((stat) => (
-              <div className="hero__stat" key={stat.label}>
+            {stats.map((stat, index) => (
+              <div
+                className="hero__stat"
+                key={stat.label}
+                style={{ ["--i" as string]: index }}
+              >
                 <dt className="hero__stat-value">{stat.value}</dt>
                 <dd className="hero__stat-label">{stat.label}</dd>
               </div>
@@ -91,11 +139,24 @@ export function Hero() {
           </dl>
         </div>
 
-        <div className="hero__stage reveal" style={{ ["--reveal-delay" as string]: "300ms" }}>
-          <div className="hero__stage-inner">
+        <div
+          className="hero__stage reveal"
+          style={{ ["--reveal-delay" as string]: "300ms" }}
+        >
+          <div className="hero__stage-inner" ref={stageRef}>
             <span className="hero__stage-halo" aria-hidden="true" />
-            <span className="hero__stage-ring" aria-hidden="true" />
-            <span className="hero__stage-ring hero__stage-ring--inner" aria-hidden="true" />
+            <span className="hero__stage-beam" aria-hidden="true" />
+            <span className="hero__platform" aria-hidden="true" />
+            <span className="hero__stage-spot" aria-hidden="true" />
+
+            <div className="hero__orbit hero__orbit--a" aria-hidden="true">
+              <span className="hero__stage-ring" />
+              <span className="hero__satellite" />
+            </div>
+            <div className="hero__orbit hero__orbit--b" aria-hidden="true">
+              <span className="hero__stage-ring hero__stage-ring--inner" />
+              <span className="hero__satellite hero__satellite--alt" />
+            </div>
 
             <HeroAvatar />
 

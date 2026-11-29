@@ -8,6 +8,7 @@
 
 .split {
   display: inline;
+  transform-style: preserve-3d;
 }
 
 .split__word {
@@ -27,18 +28,30 @@
 
 .split__inner {
   display: inline-block;
-  transform: translateY(115%);
+  /* The words unfold out of their clipping mask rather than just sliding up. */
+  transform: translateY(118%) rotateX(-62deg);
+  transform-origin: 50% 100%;
   opacity: 0;
+  filter: blur(8px);
   transition:
-    transform 900ms var(--ease-out),
-    opacity 680ms var(--ease-out);
+    transform 1100ms var(--ease-spring),
+    opacity 700ms var(--ease-out),
+    filter 900ms var(--ease-out);
   transition-delay: var(--d, 0ms);
-  will-change: transform, opacity;
+  will-change: transform, opacity, filter;
 }
 
 .split.is-inview .split__inner {
-  transform: translateY(0);
+  transform: translateY(0) rotateX(0deg);
   opacity: 1;
+  filter: blur(0);
+}
+
+.split__highlight {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
 }
 
 /* ---------- Rotating role text ---------- */
@@ -243,6 +256,7 @@
   .split__inner {
     transform: none;
     opacity: 1;
+    filter: none;
   }
 
   .role-rotator__item,

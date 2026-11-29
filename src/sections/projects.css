@@ -25,6 +25,7 @@
     radial-gradient(18rem 14rem at 0% 100%, rgba(76, 141, 255, 0.12), transparent 70%),
     var(--surface);
   overflow: hidden;
+  box-shadow: var(--bevel), var(--depth-shadow);
   transition:
     border-color var(--dur) var(--ease-out),
     transform var(--dur) var(--ease-out),
@@ -34,7 +35,7 @@
 .project-teaser:hover {
   transform: translateY(-4px);
   border-color: var(--lav-400);
-  box-shadow: var(--shadow-glow);
+  box-shadow: var(--bevel-strong), var(--depth-shadow-hover), var(--shadow-glow);
 }
 
 .project-teaser__kicker {
@@ -70,8 +71,16 @@
   grid-template-columns: repeat(2, 3.4rem);
   gap: 0.5rem;
   rotate: -10deg;
-  opacity: 0.32;
+  opacity: 0.34;
+  perspective: 500px;
+  transform-style: preserve-3d;
+  transition: rotate 700ms var(--ease-spring), scale 700ms var(--ease-spring);
   pointer-events: none;
+}
+
+.project-teaser:hover .project-teaser__art {
+  rotate: -6deg;
+  scale: 1.04;
 }
 
 .project-teaser__tile {
@@ -79,15 +88,26 @@
   border: 1px solid var(--border-strong);
   border-radius: 12px;
   background: var(--grad-accent-soft);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 24px -14px rgba(0, 0, 0, 0.85);
   backdrop-filter: blur(4px);
+}
+
+.project-teaser__tile:nth-child(1) {
+  transform: translateZ(18px) rotateX(-4deg);
 }
 
 .project-teaser__tile:nth-child(2) {
   translate: 0 0.6rem;
+  transform: translateZ(38px) rotateY(-6deg);
 }
 
 .project-teaser__tile:nth-child(3) {
   translate: 0.6rem 0;
+  transform: translateZ(28px) rotateY(6deg);
+}
+
+.project-teaser__tile:nth-child(4) {
+  transform: translateZ(52px) rotateX(4deg);
 }
 
 @media (min-width: 900px) {

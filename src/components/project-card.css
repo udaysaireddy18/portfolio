@@ -6,7 +6,7 @@
   height: 100%;
 }
 
-.project-card__inner {
+.project-card .project-card__inner {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -16,8 +16,9 @@
   border-radius: var(--radius);
   overflow: hidden;
   background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.045), transparent 58%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.05), transparent 58%),
     var(--surface);
+  box-shadow: var(--bevel), var(--depth-shadow);
   transition: transform 420ms var(--ease-out), border-color var(--dur) var(--ease-out),
     background-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out);
 }
@@ -32,18 +33,20 @@
   transition: opacity var(--dur) var(--ease-out);
 }
 
-.project-card__inner:hover {
+.project-card .project-card__inner:hover,
+.project-card .project-card__inner:focus-within {
   border-color: var(--border-strong);
   background: var(--surface-hover);
-  box-shadow: var(--shadow-glow);
+  box-shadow: var(--bevel-strong), var(--depth-shadow-hover), var(--shadow-glow);
 }
 
-.project-card__inner:hover::before {
+.project-card__inner:hover::before,
+.project-card__inner:focus-within::before {
   opacity: 1;
 }
 
-.project-card__inner--featured {
-  box-shadow: 0 26px 60px -40px rgba(124, 108, 255, 0.85);
+.project-card .project-card__inner--featured {
+  box-shadow: var(--bevel), var(--depth-shadow), 0 26px 60px -40px rgba(124, 108, 255, 0.85);
 }
 
 /* ---------- Featured app preview ---------- */
@@ -57,7 +60,19 @@
     radial-gradient(16rem 10rem at 12% 0%, rgba(76, 141, 255, 0.2), transparent 70%),
     radial-gradient(14rem 10rem at 100% 100%, rgba(155, 108, 255, 0.18), transparent 72%),
     rgba(5, 7, 16, 0.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -14px 28px -22px rgba(0, 0, 0, 0.9);
   overflow: hidden;
+  transform: perspective(900px) rotateX(2.5deg);
+  transform-origin: 50% 100%;
+  transition: transform 560ms var(--ease-spring), border-color var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out);
+}
+
+.project-card__inner:hover .project-card__preview,
+.project-card__inner:focus-within .project-card__preview {
+  transform: perspective(900px) rotateX(0deg) translateY(-3px) scale(1.012);
+  border-color: var(--border-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 34px -22px rgba(0, 0, 0, 0.9);
 }
 
 :root[data-theme="light"] .project-card__preview {
@@ -281,6 +296,7 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  filter: drop-shadow(0 10px 18px rgba(155, 108, 255, 0.24));
 }
 
 .project-card__index {

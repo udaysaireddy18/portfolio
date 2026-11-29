@@ -3,6 +3,9 @@
    ============================================================= */
 
 .hero {
+  --hero-px: 0;
+  --hero-py: 0;
+
   position: relative;
   display: flex;
   align-items: center;
@@ -27,6 +30,9 @@
   align-items: flex-start;
   gap: 1.05rem;
   max-width: 64rem;
+  /* The copy sits on a shallow depth plane and answers the pointer. */
+  translate: calc(var(--hero-px) * 5px) calc(var(--hero-py) * 4px);
+  transition: translate 760ms var(--ease-spring);
 }
 
 .hero__topline {
@@ -130,8 +136,45 @@
   display: block;
 }
 
+.hero__title-line {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.07), 0 26px 46px rgba(3, 5, 14, 0.5);
+  transform-style: preserve-3d;
+  perspective: 900px;
+  /* The two lines drift in opposite directions for a subtle anaglyph effect. */
+  translate: calc(var(--hero-px) * 3px) calc(var(--hero-py) * 2px);
+  transition: translate 900ms var(--ease-spring);
+}
+
 .hero__title-line--accent {
   padding-bottom: 0.06em;
+  text-shadow: 0 18px 34px rgba(124, 108, 255, 0.28);
+  translate: calc(var(--hero-px) * -5px) calc(var(--hero-py) * -3px);
+}
+
+/* Gradient is applied per word so the split spans clip it correctly. */
+.hero__title-line--accent .split__inner {
+  background: var(--grad-accent);
+  background-size: 220% auto;
+  background-position: 0% center;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-shine 8s linear infinite;
+}
+
+.hero__title-line--accent .split__highlight {
+  display: inline-block;
+  background: var(--grad-accent);
+  background-size: 220% auto;
+  background-position: 0% center;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-shine 8s linear infinite;
+}
+
+:root[data-theme="light"] .hero__title-line {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 22px 38px rgba(45, 58, 104, 0.2);
 }
 
 .hero__role {
@@ -189,16 +232,20 @@
 
 .hero__stat {
   position: relative;
-  padding: 0.75rem 0.85rem 0.7rem;
+  padding: 0.78rem 0.85rem 0.72rem;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), transparent 70%);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.07), transparent 62%),
+    var(--surface);
+  box-shadow: var(--bevel), var(--depth-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   overflow: hidden;
   transition:
     border-color var(--dur) var(--ease-out),
     transform var(--dur) var(--ease-out),
+    box-shadow var(--dur) var(--ease-out),
     background-color var(--dur) var(--ease-out);
 }
 
@@ -212,10 +259,26 @@
   opacity: 0.6;
 }
 
+/* Each stat catches the light once as the rail arrives. */
+.hero__stat::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 32%, rgba(255, 255, 255, 0.15) 50%, transparent 68%);
+  transform: translateX(-120%) skewX(-16deg);
+  pointer-events: none;
+}
+
+.hero__stats.is-visible .hero__stat::after {
+  animation: sheen 1100ms var(--ease-out) both;
+  animation-delay: calc(620ms + var(--i, 0) * 95ms);
+}
+
 .hero__stat:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
   border-color: var(--border-strong);
   background: var(--surface-hover);
+  box-shadow: var(--bevel-strong), var(--depth-shadow-hover);
 }
 
 .hero__stat-value {
@@ -246,27 +309,55 @@
   place-items: center;
   justify-self: center;
   width: 100%;
+  perspective: 1100px;
+  perspective-origin: 50% 45%;
 }
 
 .hero__stage-inner {
+  --stage-rx: 0deg;
+  --stage-ry: 0deg;
+  --stage-x: 0px;
+  --stage-y: 0px;
+
   position: relative;
   display: grid;
   place-items: center;
   width: min(100%, 31rem);
   aspect-ratio: 1;
   isolation: isolate;
+  transform-style: preserve-3d;
+  /* The pointer writes the four custom props above; the scene leans as one pod. */
+  transform: translate3d(var(--stage-x), var(--stage-y), 0) rotateX(var(--stage-rx))
+    rotateY(var(--stage-ry));
+  transition: transform 620ms var(--ease-spring);
 }
 
 .hero__stage-halo {
   position: absolute;
-  inset: 6%;
-  z-index: -2;
+  inset: 3% 5% 12%;
+  z-index: -3;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 38% 32%, rgba(124, 108, 255, 0.32), transparent 58%),
-    radial-gradient(circle at 68% 70%, rgba(76, 141, 255, 0.22), transparent 60%);
-  filter: blur(46px);
+    radial-gradient(circle at 38% 32%, rgba(124, 108, 255, 0.36), transparent 58%),
+    radial-gradient(circle at 68% 70%, rgba(76, 141, 255, 0.24), transparent 60%);
+  filter: blur(52px);
   animation: halo-breathe 9s var(--ease-in-out) infinite;
+}
+
+/* A soft column of light rising out of the platform — the vertical axis of the scene. */
+.hero__stage-beam {
+  position: absolute;
+  inset: 10% 24% 8%;
+  z-index: -3;
+  border-radius: 50% 50% 38% 38%;
+  background: radial-gradient(
+    50% 58% at 50% 60%,
+    rgba(155, 108, 255, 0.2),
+    rgba(107, 182, 255, 0.08) 46%,
+    transparent 72%
+  );
+  filter: blur(30px);
+  pointer-events: none;
 }
 
 @keyframes halo-breathe {
@@ -281,28 +372,175 @@
   }
 }
 
-.hero__stage-ring {
+/* Orbital rings live in tilted 3D planes and spin inside them, so they read
+   as a gyroscope orbiting the figure instead of flat circles on the page. */
+.hero__orbit {
   position: absolute;
-  inset: 3%;
+  inset: 0;
   z-index: -1;
   border-radius: 50%;
-  border: 1px dashed var(--border-strong);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.hero__orbit--a {
+  transform: rotateX(72deg) rotateZ(-14deg) translateZ(-16px);
+}
+
+.hero__orbit--b {
+  inset: 8%;
+  transform: rotateX(66deg) rotateY(18deg) rotateZ(48deg) translateZ(-38px);
+}
+
+.hero__stage-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed rgba(107, 182, 255, 0.42);
+  box-shadow: 0 0 22px -6px rgba(107, 182, 255, 0.55);
+  -webkit-mask-image: conic-gradient(from 90deg, #000 8%, transparent 38%, #000 62%, transparent 92%);
   mask-image: conic-gradient(from 90deg, #000 8%, transparent 38%, #000 62%, transparent 92%);
   animation: spin-slow 46s linear infinite;
 }
 
 .hero__stage-ring--inner {
-  inset: 16%;
   border-style: solid;
-  border-color: var(--border);
+  border-color: rgba(181, 163, 230, 0.46);
+  box-shadow: 0 0 26px -8px rgba(155, 108, 255, 0.6);
+  -webkit-mask-image: conic-gradient(from 220deg, #000 12%, transparent 46%, #000 70%, transparent 94%);
   mask-image: conic-gradient(from 220deg, #000 12%, transparent 46%, #000 70%, transparent 94%);
   animation-direction: reverse;
   animation-duration: 60s;
 }
 
+/* Holographic plinth: an ellipse receding in perspective under the figure. */
+.hero__platform {
+  position: absolute;
+  left: 50%;
+  bottom: 3%;
+  z-index: 0;
+  width: 64%;
+  aspect-ratio: 3.15 / 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background:
+    radial-gradient(58% 70% at 50% 34%, rgba(181, 163, 230, 0.3), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.01));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 30px 64px -22px rgba(96, 80, 220, 0.55),
+    0 0 46px -8px rgba(107, 182, 255, 0.3);
+  transform: rotateX(66deg);
+  transform-origin: 50% 50%;
+  animation: platform-pulse 8s var(--ease-in-out) infinite;
+  pointer-events: none;
+}
+
+@keyframes platform-pulse {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: rotateX(66deg) scale(0.985);
+  }
+  50% {
+    opacity: 1;
+    transform: rotateX(66deg) scale(1.015);
+  }
+}
+
+.hero__platform::before {
+  content: "";
+  position: absolute;
+  inset: -12% -8%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(155, 108, 255, 0.22), transparent 68%);
+  filter: blur(22px);
+}
+
+.hero__platform::after {
+  content: "";
+  position: absolute;
+  inset: 20% 14%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.18), transparent 70%);
+}
+
+/* A light source that tracks the cursor across the stage only — the page
+   background stays calm, but the volume reacts to where you look. */
+.hero__stage-spot {
+  position: absolute;
+  inset: -8%;
+  z-index: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    17rem 17rem at var(--stage-spot-x, 50%) var(--stage-spot-y, 50%),
+    rgba(255, 255, 255, 0.16),
+    rgba(155, 108, 255, 0.12) 34%,
+    transparent 68%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 420ms var(--ease-out);
+  pointer-events: none;
+}
+
+.hero__stage:hover .hero__stage-spot {
+  opacity: 0.72;
+}
+
+/* Satellites ride inside the tilted orbital planes, making the depth legible
+   even before the pointer moves. */
+.hero__satellite {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: orbit-spin 14s linear infinite;
+}
+
+.hero__satellite::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--blue-300);
+  box-shadow:
+    0 0 0 3px rgba(107, 182, 255, 0.14),
+    0 0 18px 5px rgba(107, 182, 255, 0.75);
+}
+
+.hero__satellite--alt {
+  animation-duration: 19s;
+  animation-direction: reverse;
+}
+
+.hero__satellite--alt::before {
+  width: 6px;
+  height: 6px;
+  top: -3px;
+  background: var(--lav-300);
+  box-shadow:
+    0 0 0 3px rgba(181, 163, 230, 0.14),
+    0 0 18px 5px rgba(155, 108, 255, 0.75);
+}
+
+@keyframes orbit-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
 .hero__stage .avatar {
   position: relative;
-  z-index: 1;
+  z-index: 2;
+  transform: translateZ(34px);
 }
 
 .hero__stage .avatar__frame {
@@ -324,9 +562,10 @@
   font-size: 0.67rem;
   letter-spacing: 0.03em;
   white-space: nowrap;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--bevel), var(--depth-shadow);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
+  transform-style: preserve-3d;
   animation: float-y 7s var(--ease-in-out) infinite;
 }
 
@@ -338,12 +577,14 @@
   top: 15%;
   left: -2%;
   animation-delay: -1.4s;
+  transform: translateZ(58px) rotateY(8deg) rotateX(-3deg);
 }
 
 .hero__float--b {
   top: 44%;
   right: -5%;
   animation-delay: -3.7s;
+  transform: translateZ(88px) rotateY(-11deg) rotateX(2deg);
 }
 
 .hero__float--b svg {
@@ -354,23 +595,30 @@
   bottom: 18%;
   left: 0;
   animation-delay: -5.1s;
+  transform: translateZ(42px) rotateY(9deg) rotateX(-2deg);
 }
 
 .hero__float--c svg {
   color: var(--rose-300);
 }
 
-.hero__now {
+.hero__stage .hero__now {
   position: absolute;
   right: 0;
   bottom: 6%;
   z-index: 2;
   display: grid;
   gap: 0.15rem;
-  padding: 0.75rem 0.95rem;
+  padding: 0.78rem 0.98rem;
   border-radius: 14px;
   border-color: var(--border-strong);
   max-width: 12rem;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.09), transparent 62%),
+    color-mix(in srgb, var(--surface-strong) 92%, transparent);
+  box-shadow: var(--bevel-strong), var(--depth-shadow-hover);
+  transform: translateZ(96px) rotateY(-13deg) rotateX(3deg);
+  transform-style: preserve-3d;
   animation: float-y 8.5s var(--ease-in-out) -2.6s infinite;
 }
 
@@ -534,10 +782,16 @@
   .hero__float--a {
     left: -0.5rem;
     top: 10%;
+    transform: translateZ(26px) rotateY(5deg);
   }
 
   .hero__float--b {
     right: -0.5rem;
+    transform: translateZ(42px) rotateY(-6deg);
+  }
+
+  .hero__platform {
+    width: 72%;
   }
 
   .hero__scroll {
