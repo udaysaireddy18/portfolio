@@ -26,7 +26,8 @@
   isolation: isolate;
 }
 
-/* A one-shot opening curtain: the monogram lands, then the panels split. */
+/* The first screen is a scroll-to-open title card. It holds until the visitor
+   scrolls, then splits to reveal the aurora stage underneath. */
 .hero__intro {
   position: absolute;
   inset: 0;
@@ -35,13 +36,23 @@
   place-items: center;
   overflow: hidden;
   pointer-events: none;
-  animation: intro-dismiss 1.85s var(--ease-in-out) forwards;
+  opacity: clamp(0, calc(1 - var(--hero-progress) * 5), 1);
+}
+
+.hero__intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(circle at 50% 50%, rgba(155, 108, 255, 0.2), transparent 58%);
+  pointer-events: none;
 }
 
 .hero__intro-panel {
   position: absolute;
   top: 0;
   bottom: 0;
+  z-index: 0;
   width: 50.5%;
   background: var(--bg);
 }
@@ -49,96 +60,103 @@
 .hero__intro-panel--left {
   left: 0;
   border-right: 1px solid var(--border);
-  animation: intro-panel-left 1.85s var(--ease-in-out) forwards;
+  transform: translateX(calc(var(--hero-progress) * -160%));
 }
 
 .hero__intro-panel--right {
   right: 0;
   border-left: 1px solid var(--border);
-  animation: intro-panel-right 1.85s var(--ease-in-out) forwards;
+  transform: translateX(calc(var(--hero-progress) * 160%));
 }
 
-.hero__intro-mark {
+.hero__intro-content {
   position: relative;
-  z-index: 1;
-  font-size: clamp(0.62rem, 0.48rem + 0.5vw, 0.85rem);
-  letter-spacing: 0.32em;
-  color: var(--text-strong);
+  z-index: 2;
+  width: min(90%, 1000px);
   text-align: center;
-  animation: intro-mark 1.85s var(--ease-in-out) forwards;
+  opacity: clamp(0, calc(1 - var(--hero-progress) * 12), 1);
+  translate: 0 calc(var(--hero-progress) * -40px);
 }
 
-.hero__intro-mark::after {
-  content: "";
+.hero__intro-kicker,
+.hero__intro-name,
+.hero__intro-title {
+  animation: intro-rise 900ms var(--ease-out) both;
+}
+
+.hero__intro-kicker {
+  font-size: 0.62rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.hero__intro-name {
+  margin-top: 1.1rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.42em;
+  color: var(--lav-300);
+  animation-delay: 120ms;
+}
+
+.hero__intro-title {
+  margin-top: 1.15rem;
+  font-family: var(--font-editorial);
+  font-size: clamp(2.8rem, 1.5rem + 7vw, 7.5rem);
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  color: var(--text-strong);
+  animation-delay: 220ms;
+}
+
+.hero__intro-title span {
   display: block;
-  width: min(16rem, 60vw);
-  height: 1px;
-  margin: 0.85rem auto 0;
+  font-style: italic;
   background: var(--grad-accent);
-  animation: intro-line 1.85s var(--ease-in-out) forwards;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-@keyframes intro-panel-left {
-  0%,
-  52% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-101%);
-  }
+.hero__intro-rule {
+  display: block;
+  width: min(18rem, 60%);
+  height: 1px;
+  margin: 1.8rem auto 0.9rem;
+  background: var(--grad-accent);
+  animation: intro-rule 900ms var(--ease-out) 420ms both;
 }
 
-@keyframes intro-panel-right {
-  0%,
-  52% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(101%);
-  }
+.hero__intro-cue {
+  font-size: 0.62rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+  animation: intro-pulse 2.2s var(--ease-in-out) 700ms infinite;
 }
 
-@keyframes intro-mark {
-  0% {
+@keyframes intro-rise {
+  from {
     opacity: 0;
-    letter-spacing: 0.7em;
+    transform: translateY(16px);
     filter: blur(8px);
   }
-  22%,
-  58% {
-    opacity: 1;
-    letter-spacing: 0.32em;
-    filter: blur(0);
-  }
-  100% {
-    opacity: 0;
-    letter-spacing: 0.2em;
-    filter: blur(6px);
-    transform: scale(1.06);
-  }
 }
 
-@keyframes intro-line {
-  0%,
-  24% {
+@keyframes intro-rule {
+  from {
     transform: scaleX(0);
   }
-  62% {
-    transform: scaleX(1);
-  }
-  100% {
-    transform: scaleX(0.5);
-    opacity: 0;
-  }
 }
 
-@keyframes intro-dismiss {
+@keyframes intro-pulse {
   0%,
-  98% {
-    visibility: visible;
-  }
   100% {
-    visibility: hidden;
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
   }
 }
 

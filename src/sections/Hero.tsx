@@ -82,7 +82,17 @@ export function Hero() {
         <div className="hero__intro" aria-hidden="true">
           <span className="hero__intro-panel hero__intro-panel--left" />
           <span className="hero__intro-panel hero__intro-panel--right" />
-          <span className="hero__intro-mark mono">{profile.nameUpper}</span>
+
+          <div className="hero__intro-content">
+            <p className="hero__intro-kicker mono">Portfolio / selected work</p>
+            <p className="hero__intro-name mono">{profile.nameUpper}</p>
+            <p className="hero__intro-title">
+              {profile.brandLines[0]}
+              <span>{profile.brandLines[1]}</span>
+            </p>
+            <span className="hero__intro-rule" />
+            <p className="hero__intro-cue mono">scroll to open</p>
+          </div>
         </div>
 
         <span className="hero__threshold-veil" aria-hidden="true" />
