@@ -7,15 +7,13 @@ interface TiltCardProps {
   style?: CSSProperties;
   /** Max tilt in degrees. Keep small for a premium feel. */
   max?: number;
-  /** Optional glow that follows the cursor via CSS custom props. */
+  /** Optional glow that follows the pointer via CSS custom props. */
   glow?: boolean;
-  /** Label shown by the precision cursor while hovering this card. */
-  cursorLabel?: string;
   as?: "div" | "article" | "li";
 }
 
 /**
- * Subtle 3D tilt + cursor-tracking glow.
+ * Subtle 3D tilt + pointer-tracking glow.
  * Writes --mx / --my / --rx / --ry so CSS can render a reactive border highlight.
  */
 export function TiltCard({
@@ -24,7 +22,6 @@ export function TiltCard({
   style,
   max = 7,
   glow = true,
-  cursorLabel,
   as = "div",
 }: TiltCardProps) {
   const ref = useRef<HTMLElement>(null);
@@ -55,7 +52,6 @@ export function TiltCard({
       ref={ref as never}
       className={`tilt-card ${glow ? "tilt-card--glow" : ""} ${className}`.trim()}
       style={style}
-      data-cursor={cursorLabel}
       onPointerMove={handleMove}
       onPointerLeave={reset}
     >

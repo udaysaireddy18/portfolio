@@ -1,12 +1,14 @@
 import { useRef, type PointerEvent as ReactPointerEvent } from "react";
 import { certifications, education, profile, projects } from "../data/portfolio";
 import { useReducedMotion } from "../hooks/useReducedMotion";
+import { useHeroProgress } from "../hooks/useHeroProgress";
 import { MagneticButton } from "../components/MagneticButton";
 import { SocialLinks } from "../components/SocialLinks";
 import { HeroAvatar } from "../components/HeroAvatar";
 import { RoleRotator } from "../components/RoleRotator";
 import { KineticText } from "../components/KineticText";
 import { CountUp } from "../components/CountUp";
+import { HeroScene } from "../three/HeroScene";
 import { scrollToSection } from "../utils/scrollToSection";
 import {
   ArrowRightIcon,
@@ -31,6 +33,7 @@ export function Hero() {
   const heroRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
+  const heroProgressRef = useHeroProgress(heroRef);
 
   /**
    * Pointer-driven 3D parallax for the whole hero. The copy drifts on a
@@ -75,6 +78,8 @@ export function Hero() {
       onPointerMove={handleHeroMove}
       onPointerLeave={resetHero}
     >
+      <span className="hero__threshold-veil" aria-hidden="true" />
+
       <div className="container hero__inner">
         <div className="hero__copy">
           <div className="hero__topline reveal">
@@ -144,10 +149,10 @@ export function Hero() {
 
         <div
           className="hero__stage reveal"
-          data-cursor="MOVE"
           style={{ ["--reveal-delay" as string]: "300ms" }}
         >
           <div className="hero__stage-inner" ref={stageRef}>
+            <HeroScene progressRef={heroProgressRef} />
             <span className="hero__stage-halo" aria-hidden="true" />
             <span className="hero__stage-beam" aria-hidden="true" />
             <span className="hero__platform" aria-hidden="true" />

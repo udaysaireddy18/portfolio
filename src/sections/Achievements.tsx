@@ -116,7 +116,6 @@ export function Achievements() {
                 <TiltCard
                   as="li"
                   className="cert__card glass reveal"
-                  cursorLabel="VIEW"
                   glow={false}
                   key={cert.id}
                   style={{ ["--reveal-delay" as string]: `${index * 70}ms` }}

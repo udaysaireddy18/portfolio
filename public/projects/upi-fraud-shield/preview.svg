@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" role="img" aria-label="UPI Fraud Shield security concept dashboard preview">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#080810" />
+      <stop offset="100%" stop-color="#12121E" />
+    </linearGradient>
+    <radialGradient id="glowV" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.82" />
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowC" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8B5CF6" />
+      <stop offset="100%" stop-color="#22D3EE" />
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#A1A1AA" stroke-opacity="0.07" stroke-width="1" />
+    </pattern>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="34" />
+    </filter>
+    <clipPath id="windowClip">
+      <rect x="72" y="72" width="1456" height="856" rx="34" />
+    </clipPath>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#bg)" />
+  <rect width="1600" height="1000" fill="url(#grid)" opacity="0.6" />
+  <circle cx="190" cy="920" r="350" fill="url(#glowV)" filter="url(#soft)" opacity="0.46" />
+  <circle cx="1420" cy="100" r="340" fill="url(#glowC)" filter="url(#soft)" opacity="0.42" />
+
+  <rect x="72" y="72" width="1456" height="856" rx="34" fill="#0A0A14" stroke="#8B5CF6" stroke-opacity="0.34" stroke-width="1.6" />
+  <g clip-path="url(#windowClip)">
+    <rect x="72" y="72" width="1456" height="856" fill="#0C0C16" opacity="0.84" />
+    <rect x="72" y="72" width="1456" height="76" fill="#0D0D19" opacity="0.96" />
+    <line x1="72" y1="148" x2="1528" y2="148" stroke="#F8FAFC" stroke-opacity="0.09" />
+    <circle cx="112" cy="110" r="6" fill="#8B5CF6" />
+    <circle cx="134" cy="110" r="6" fill="#22D3EE" opacity="0.85" />
+    <circle cx="156" cy="110" r="6" fill="#A1A1AA" opacity="0.5" />
+    <text x="190" y="116" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#F8FAFC">UPI Fraud Shield</text>
+    <text x="370" y="116" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#A1A1AA">/ security concept</text>
+    <rect x="1168" y="91" width="316" height="38" rx="19" fill="#8B5CF6" fill-opacity="0.13" stroke="#8B5CF6" stroke-opacity="0.42" />
+    <text x="1326" y="116" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11" letter-spacing="1.1" fill="#C4B5FD">CONCEPT ONLY - NOT DEPLOYED</text>
+
+    <rect x="72" y="148" width="280" height="780" fill="#090912" opacity="0.92" />
+    <line x1="352" y1="148" x2="352" y2="928" stroke="#F8FAFC" stroke-opacity="0.07" />
+    <text x="112" y="196" font-family="ui-monospace, Consolas, monospace" font-size="12" letter-spacing="2.2" fill="#A1A1AA">SECURITY CONSOLE</text>
+
+    <rect x="100" y="222" width="224" height="54" rx="14" fill="#8B5CF6" fill-opacity="0.15" stroke="#8B5CF6" stroke-opacity="0.35" />
+    <circle cx="126" cy="249" r="6" fill="#8B5CF6" />
+    <text x="146" y="255" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#F8FAFC">Transaction review</text>
+
+    <circle cx="126" cy="323" r="5" fill="#A1A1AA" opacity="0.7" />
+    <text x="146" y="329" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#A1A1AA">Risk signals</text>
+    <circle cx="126" cy="379" r="5" fill="#A1A1AA" opacity="0.7" />
+    <text x="146" y="385" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#A1A1AA">Rules</text>
+    <circle cx="126" cy="435" r="5" fill="#A1A1AA" opacity="0.7" />
+    <text x="146" y="441" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#A1A1AA">Case notes</text>
+    <circle cx="126" cy="491" r="5" fill="#A1A1AA" opacity="0.7" />
+    <text x="146" y="497" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#A1A1AA">Settings</text>
+
+    <rect x="100" y="806" width="224" height="86" rx="18" fill="#171126" stroke="#8B5CF6" stroke-opacity="0.2" />
+    <text x="122" y="838" font-family="ui-monospace, Consolas, monospace" font-size="11" letter-spacing="1.4" fill="#C4B5FD">STATUS</text>
+    <text x="122" y="866" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#F8FAFC">Concept UI, not deployed</text>
+
+    <text x="400" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700" fill="#F8FAFC">Transaction review</text>
+    <text x="400" y="238" font-family="Segoe UI, Arial, sans-serif" font-size="15" fill="#A1A1AA">Interface study for reviewing suspicious UPI activity</text>
+    <rect x="1280" y="180" width="170" height="36" rx="18" fill="#22D3EE" fill-opacity="0.1" stroke="#22D3EE" stroke-opacity="0.32" />
+    <text x="1365" y="204" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11" letter-spacing="1.2" fill="#67E8F9">SAMPLE DATA ONLY</text>
+
+    <rect x="400" y="270" width="650" height="480" rx="26" fill="#0E0E1B" stroke="#F8FAFC" stroke-opacity="0.08" />
+    <text x="430" y="312" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" fill="#F8FAFC">Review queue</text>
+    <text x="1020" y="312" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="10" letter-spacing="1.4" fill="#A1A1AA">ILLUSTRATIVE STATES</text>
+
+    <rect x="430" y="336" width="590" height="118" rx="18" fill="#141424" stroke="#8B5CF6" stroke-opacity="0.28" />
+    <rect x="448" y="354" width="42" height="42" rx="12" fill="#8B5CF6" fill-opacity="0.16" />
+    <path d="M469 366V384M469 390V392" stroke="#C4B5FD" stroke-width="3" stroke-linecap="round" />
+    <text x="506" y="370" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#F8FAFC">Sample transaction A</text>
+    <text x="506" y="396" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#A1A1AA">Signal: device context changed</text>
+    <rect x="852" y="354" width="146" height="28" rx="14" fill="#22D3EE" fill-opacity="0.1" />
+    <text x="925" y="373" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11" fill="#67E8F9">NEEDS REVIEW</text>
+    <text x="506" y="430" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#A1A1AA">Details: Add details</text>
+
+    <rect x="430" y="466" width="590" height="118" rx="18" fill="#10101D" stroke="#22D3EE" stroke-opacity="0.2" />
+    <rect x="448" y="484" width="42" height="42" rx="12" fill="#22D3EE" fill-opacity="0.13" />
+    <path d="M461 505H477M469 493V517" stroke="#67E8F9" stroke-width="3" stroke-linecap="round" />
+    <text x="506" y="500" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#F8FAFC">Sample transaction B</text>
+    <text x="506" y="526" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#A1A1AA">Signal: repeated attempt pattern</text>
+    <rect x="852" y="484" width="146" height="28" rx="14" fill="#8B5CF6" fill-opacity="0.12" />
+    <text x="925" y="503" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11" fill="#C4B5FD">RAISE SIGNAL</text>
+    <text x="506" y="560" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#A1A1AA">Details: Add details</text>
+
+    <rect x="430" y="596" width="590" height="118" rx="18" fill="#0D0D19" stroke="#F8FAFC" stroke-opacity="0.08" />
+    <rect x="448" y="614" width="42" height="42" rx="12" fill="#A1A1AA" fill-opacity="0.1" />
+    <path d="M462 628H476M462 636H476M462 644H470" stroke="#A1A1AA" stroke-width="3" stroke-linecap="round" />
+    <text x="506" y="630" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#F8FAFC">Sample transaction C</text>
+    <text x="506" y="656" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#A1A1AA">Signal: merchant pattern mismatch</text>
+    <rect x="852" y="614" width="146" height="28" rx="14" fill="#A1A1AA" fill-opacity="0.1" />
+    <text x="925" y="633" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="11" fill="#A1A1AA">PLACEHOLDER</text>
+    <text x="506" y="690" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#A1A1AA">Details: Add details</text>
+
+    <rect x="1090" y="270" width="360" height="250" rx="26" fill="#10101D" stroke="#F8FAFC" stroke-opacity="0.08" />
+    <text x="1120" y="312" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" fill="#F8FAFC">Risk signals</text>
+    <text x="1120" y="338" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#A1A1AA">Signal labels only - no live scoring</text>
+
+    <text x="1120" y="384" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#F8FAFC">Device context</text>
+    <rect x="1320" y="372" width="94" height="22" rx="11" fill="#8B5CF6" fill-opacity="0.22" />
+    <circle cx="1400" cy="383" r="8" fill="#C4B5FD" />
+
+    <text x="1120" y="428" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#F8FAFC">Session velocity</text>
+    <rect x="1320" y="416" width="94" height="22" rx="11" fill="#22D3EE" fill-opacity="0.18" />
+    <circle cx="1334" cy="427" r="8" fill="#67E8F9" />
+
+    <text x="1120" y="472" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#F8FAFC">Merchant pattern</text>
+    <rect x="1320" y="460" width="94" height="22" rx="11" fill="#A1A1AA" fill-opacity="0.13" />
+    <circle cx="1334" cy="471" r="8" fill="#A1A1AA" />
+
+    <rect x="1090" y="550" width="360" height="200" rx="26" fill="#0E0E1B" stroke="#F8FAFC" stroke-opacity="0.08" />
+    <text x="1120" y="592" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="600" fill="#F8FAFC">Signal web</text>
+    <text x="1120" y="618" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#A1A1AA">Abstract concept graph</text>
+    <path d="M1180 704L1270 650L1348 696L1410 640M1180 704L1348 696M1270 650L1410 640" fill="none" stroke="url(#accent)" stroke-opacity="0.36" stroke-width="2" />
+    <circle cx="1180" cy="704" r="12" fill="#8B5CF6" />
+    <circle cx="1270" cy="650" r="16" fill="#22D3EE" />
+    <circle cx="1348" cy="696" r="10" fill="#8B5CF6" />
+    <circle cx="1410" cy="640" r="14" fill="#A1A1AA" opacity="0.75" />
+
+    <rect x="400" y="790" width="1050" height="78" rx="22" fill="#10101D" stroke="#F8FAFC" stroke-opacity="0.08" />
+    <text x="430" y="826" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#A1A1AA">Decision flow is illustrative</text>
+    <rect x="1020" y="808" width="122" height="42" rx="21" fill="#A1A1AA" fill-opacity="0.1" />
+    <text x="1081" y="835" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#F8FAFC">Allow</text>
+    <rect x="1156" y="808" width="122" height="42" rx="21" fill="#8B5CF6" fill-opacity="0.16" stroke="#8B5CF6" stroke-opacity="0.34" />
+    <text x="1217" y="835" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#C4B5FD">Review</text>
+    <rect x="1292" y="808" width="122" height="42" rx="21" fill="#22D3EE" fill-opacity="0.12" stroke="#22D3EE" stroke-opacity="0.3" />
+    <text x="1353" y="835" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#67E8F9">Block</text>
+
+    <text x="1420" y="906" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="12" letter-spacing="1.4" fill="#A1A1AA">PLACEHOLDER PREVIEW - replace in src/data/portfolio.ts</text>
+  </g>
+</svg>

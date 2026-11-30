@@ -43,6 +43,8 @@
   --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
   --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-editorial: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-hand: "Caveat", "Segoe Print", cursive;
 
   --fs-hero: clamp(2.3rem, 1.15rem + 4.6vw, 4rem);
   --fs-h2: clamp(1.85rem, 1.15rem + 2.35vw, 3.15rem);
@@ -109,6 +111,17 @@
   --aurora-2: rgba(155, 108, 255, 0.18);
   --aurora-3: rgba(255, 140, 207, 0.12);
   --glow-cyan: rgba(142, 244, 255, 0.45);
+
+  /* Editorial archive palette — paper, slate and gold for the collage layers */
+  --paper: #eee8dc;
+  --paper-light: #f6f2e9;
+  --paper-deep: #e2dacb;
+  --ink: #0d0b08;
+  --gold-line: #b39a6e;
+  --slate: #5b6b82;
+  --slate-deep: #42546c;
+  --on-slate: #ebe6da;
+  --archive-blue: #718398;
 }
 
 /* A true spring curve where the browser supports linear() easing. */

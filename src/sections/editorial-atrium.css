@@ -1,0 +1,631 @@
+/* =============================================================
+   Editorial atrium — paper archives colliding with the aurora UI.
+   A collage of monogram, plates, line drawings and folder links.
+   ============================================================= */
+
+.atrium {
+  background:
+    radial-gradient(56rem 30rem at 82% 16%, rgba(179, 154, 110, 0.11), transparent 66%),
+    radial-gradient(46rem 30rem at 7% 82%, rgba(107, 182, 255, 0.09), transparent 70%);
+}
+
+.atrium__wash {
+  position: absolute;
+  inset: 10% 4% 4%;
+  background: linear-gradient(
+    135deg,
+    rgba(179, 154, 110, 0.07),
+    rgba(91, 107, 130, 0.06) 42%,
+    rgba(155, 108, 255, 0.06)
+  );
+  filter: blur(46px);
+  pointer-events: none;
+}
+
+.atrium__inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Header ---------- */
+
+.atrium__head {
+  max-width: 760px;
+  margin: 0 auto clamp(2rem, 4vw, 4rem);
+  text-align: center;
+}
+
+.atrium__hand {
+  font-family: var(--font-hand);
+  font-size: clamp(1.35rem, 1rem + 1.4vw, 2rem);
+  line-height: 1.2;
+  color: var(--gold-line);
+  letter-spacing: 0.01em;
+}
+
+.atrium__title {
+  margin-top: 0.2rem;
+  font-family: var(--font-editorial);
+  font-size: clamp(2.5rem, 1.5rem + 4vw, 4.75rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.atrium__title em {
+  font-weight: 400;
+  color: var(--accent-text);
+}
+
+.atrium__lead {
+  max-width: 62ch;
+  margin: 1rem auto 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.75;
+}
+
+/* ---------- Collage field ---------- */
+
+.atrium__scene {
+  position: relative;
+  height: clamp(760px, 70vw, 980px);
+  isolation: isolate;
+}
+
+.atrium__piece {
+  position: absolute;
+  z-index: 3;
+}
+
+.atrium__path {
+  position: absolute;
+  left: 45%;
+  top: 7%;
+  z-index: 1;
+  width: clamp(88px, 11vw, 148px);
+  height: 62%;
+  color: var(--gold-line);
+  opacity: 0.19;
+  pointer-events: none;
+}
+
+/* Paper identity card ------------------------------------------------ */
+
+.atrium__identity {
+  left: 2%;
+  top: 3%;
+  width: clamp(250px, 26vw, 342px);
+  rotate: -4deg;
+  z-index: 4;
+}
+
+.atrium__clip {
+  position: absolute;
+  top: -0.65rem;
+  left: 42%;
+  z-index: 2;
+  width: 5.5rem;
+  height: 1.55rem;
+  rotate: 5deg;
+  background: rgba(179, 154, 110, 0.38);
+  border: 1px solid rgba(179, 154, 110, 0.5);
+  box-shadow: 0 4px 10px -6px rgba(13, 11, 8, 0.7);
+}
+
+.atrium__identity-card {
+  position: relative;
+  padding: 1.3rem 1.35rem 1.15rem;
+  background: var(--paper-light);
+  border: 1px solid rgba(13, 11, 8, 0.16);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 24px 48px -24px rgba(0, 0, 0, 0.8),
+    0 4px 0 rgba(13, 11, 8, 0.16);
+  color: var(--ink);
+}
+
+.atrium__identity-card::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(179, 154, 110, 0.45);
+  pointer-events: none;
+}
+
+.atrium__card-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #7b6a55;
+}
+
+.atrium__monogram {
+  margin: 0.3rem 0 0;
+  font-family: var(--font-editorial);
+  font-size: clamp(3.4rem, 6vw, 5.1rem);
+  font-weight: 500;
+  line-height: 0.85;
+  letter-spacing: -0.08em;
+  color: var(--ink);
+}
+
+.atrium__card-name {
+  margin-top: 0.45rem;
+  font-family: var(--font-editorial);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.atrium__identity-card dl {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(13, 11, 8, 0.16);
+}
+
+.atrium__identity-card dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.atrium__identity-card dt {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7b6a55;
+  white-space: nowrap;
+}
+
+.atrium__identity-card dd {
+  text-align: right;
+  font-weight: 600;
+}
+
+.atrium__card-foot {
+  margin-top: 0.9rem;
+  font-family: var(--font-editorial);
+  font-size: 0.85rem;
+  font-style: italic;
+  color: #7b6a55;
+}
+
+.atrium__caption {
+  margin-top: 0.85rem;
+  font-family: var(--font-hand);
+  font-size: 1.15rem;
+  color: var(--paper);
+  opacity: 0.78;
+  rotate: 2deg;
+}
+
+/* Slate plates ------------------------------------------------------- */
+
+.atrium__plate {
+  overflow: hidden;
+  border-radius: 2px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 26px 50px -28px rgba(0, 0, 0, 0.85);
+}
+
+.atrium__plate::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(235, 230, 218, 0.24);
+  pointer-events: none;
+}
+
+.atrium__plate--now {
+  left: 53%;
+  top: 2%;
+  width: clamp(240px, 25vw, 330px);
+  rotate: 3deg;
+  z-index: 3;
+  background: var(--slate);
+}
+
+.atrium__plate--process {
+  left: 9%;
+  top: 43%;
+  width: clamp(232px, 23vw, 308px);
+  rotate: -2deg;
+  z-index: 4;
+  background: var(--slate-deep);
+}
+
+.atrium__waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: rgba(235, 230, 218, 0.28);
+}
+
+.atrium__plate-text {
+  position: relative;
+  z-index: 1;
+  padding: 1.5rem 1.35rem 1.35rem;
+  color: var(--on-slate);
+}
+
+.atrium__plate-title {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+.atrium__plate-words {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 0.75rem;
+}
+
+.atrium__plate-words em {
+  font-family: var(--font-editorial);
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.7rem);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.atrium__plate-rule {
+  display: block;
+  width: 3.2rem;
+  height: 1px;
+  margin-top: 1rem;
+  background: var(--gold-line);
+}
+
+/* Architectural line drawings ---------------------------------------- */
+
+.atrium__drawing {
+  z-index: 2;
+  color: var(--gold-line);
+  opacity: 0.52;
+  pointer-events: none;
+}
+
+.atrium__drawing svg {
+  width: 100%;
+  height: auto;
+}
+
+.atrium__drawing--temple {
+  right: 4%;
+  top: 31%;
+  width: clamp(300px, 37vw, 510px);
+  rotate: -2deg;
+}
+
+.atrium__drawing--plan {
+  left: 30%;
+  top: 51%;
+  width: clamp(320px, 36vw, 470px);
+  color: var(--paper);
+  opacity: 0.24;
+  rotate: 3deg;
+}
+
+:root[data-theme="light"] .atrium__drawing--plan {
+  color: var(--slate-deep);
+  opacity: 0.3;
+}
+
+:root[data-theme="light"] .atrium__caption {
+  color: var(--slate-deep);
+}
+
+.atrium__hand--note {
+  position: absolute;
+  right: 9%;
+  top: 69%;
+  z-index: 4;
+  rotate: -7deg;
+  color: var(--paper);
+  opacity: 0.78;
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .atrium__hand--note {
+  color: var(--slate-deep);
+  opacity: 0.9;
+}
+
+/* ---------- Folder navigation ---------- */
+
+.atrium__folders {
+  position: absolute;
+  left: 50%;
+  bottom: 7.5%;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1vw, 0.85rem);
+  width: min(920px, 86%);
+  transform: translateX(-50%);
+}
+
+.atrium__folder {
+  --folder-tint: var(--gold-line);
+
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 5.9rem;
+  padding: 1rem 0.95rem 0.9rem;
+  border: 1px solid rgba(13, 11, 8, 0.18);
+  border-radius: 3px;
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.5), transparent 55%),
+    var(--paper-deep);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 18px 32px -22px rgba(0, 0, 0, 0.85);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out);
+}
+
+.atrium__folder::before {
+  content: "";
+  position: absolute;
+  left: 0.6rem;
+  right: 0.6rem;
+  top: -0.4rem;
+  height: 0.55rem;
+  border: 1px solid rgba(13, 11, 8, 0.15);
+  border-bottom: 0;
+  background: var(--paper);
+  border-radius: 3px 3px 0 0;
+}
+
+.atrium__folder:hover,
+.atrium__folder:focus-visible {
+  transform: translateY(-7px) rotate(-1deg);
+  border-color: var(--folder-tint);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 26px 44px -22px rgba(0, 0, 0, 0.85),
+    0 0 0 1px var(--folder-tint);
+}
+
+.atrium__folder--gold {
+  --folder-tint: #ae9359;
+}
+
+.atrium__folder--sage {
+  --folder-tint: #89916f;
+}
+
+.atrium__folder--lilac {
+  --folder-tint: #9181b5;
+}
+
+.atrium__folder--clay {
+  --folder-tint: #b08a77;
+}
+
+.atrium__folder-papers {
+  position: absolute;
+  top: -0.1rem;
+  right: 0.85rem;
+  font-family: var(--font-editorial);
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--folder-tint);
+  opacity: 0.85;
+}
+
+.atrium__folder-body {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+}
+
+.atrium__folder-title {
+  font-family: var(--font-editorial);
+  font-size: clamp(1.1rem, 0.9rem + 0.7vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.atrium__folder-hint {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.05em;
+  color: #6d6457;
+}
+
+.atrium__folder-body svg {
+  margin-top: 0.5rem;
+  color: var(--folder-tint);
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.atrium__folder:hover .atrium__folder-body svg {
+  transform: translateX(4px);
+}
+
+.atrium__quiet-links {
+  position: absolute;
+  left: 50%;
+  bottom: 1.8%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+/* ---------- Narrower screens ---------- */
+
+@media (max-width: 980px) {
+  .atrium__scene {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.5rem;
+    height: auto;
+  }
+
+  .atrium__scene > * {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    width: 100%;
+    max-width: 420px;
+    transform: none;
+    margin-inline: auto;
+  }
+
+  .atrium__path,
+  .atrium__drawing--plan {
+    display: none;
+  }
+
+  .atrium__identity,
+  .atrium__plate--now,
+  .atrium__plate--process {
+    max-width: 360px;
+  }
+
+  .atrium__drawing--temple {
+    max-width: 420px;
+    opacity: 0.35;
+  }
+
+  .atrium__folders {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    max-width: 620px;
+    margin-top: 0.5rem;
+  }
+
+  .atrium__hand--note {
+    grid-column: 1 / -1;
+    text-align: center;
+    margin-top: 0.25rem;
+  }
+
+  .atrium__quiet-links {
+    grid-column: 1 / -1;
+    white-space: normal;
+    text-align: center;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 620px) {
+  .atrium__scene {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .atrium__folder {
+    min-height: 5.2rem;
+  }
+}
+
+/* ---------- Scroll-drawn ink ---------- */
+/* useScrollStage adds .is-current while the atrium is centered. */
+
+.atrium__path path,
+.atrium__drawing path {
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 1400;
+}
+
+.atrium.is-current .atrium__path path,
+.atrium.is-current .atrium__drawing path {
+  animation: ink-draw 2.4s var(--ease-out) forwards;
+}
+
+.atrium__drawing--temple path {
+  animation-delay: 180ms;
+}
+
+.atrium__drawing--plan path {
+  animation-delay: 320ms;
+}
+
+@keyframes ink-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.atrium.is-current .atrium__folder {
+  animation: folder-in 720ms var(--ease-spring) both;
+}
+
+.atrium__folder:nth-child(1) {
+  animation-delay: 120ms;
+}
+
+.atrium__folder:nth-child(2) {
+  animation-delay: 210ms;
+}
+
+.atrium__folder:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+.atrium__folder:nth-child(4) {
+  animation-delay: 390ms;
+}
+
+@keyframes folder-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+.atrium.is-current .atrium__hand--note {
+  animation: ink-sway 6s var(--ease-in-out) 1.2s infinite;
+}
+
+@keyframes ink-sway {
+  0%,
+  100% {
+    rotate: -7deg;
+  }
+  50% {
+    rotate: -4deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atrium__path path,
+  .atrium__drawing path {
+    stroke-dashoffset: 0;
+    animation: none !important;
+  }
+
+  .atrium.is-current .atrium__folder,
+  .atrium.is-current .atrium__hand--note {
+    animation: none !important;
+  }
+}

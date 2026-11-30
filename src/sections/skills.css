@@ -2,6 +2,36 @@
    Skills — interactive category cards + skill chips
    ============================================================= */
 
+.skills-constellation {
+  position: relative;
+  height: clamp(220px, 26vw, 320px);
+  margin-bottom: clamp(1.25rem, 1rem + 1vw, 2rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background:
+    radial-gradient(38rem 18rem at 50% 42%, rgba(107, 182, 255, 0.1), transparent 68%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent);
+  box-shadow: var(--bevel), var(--depth-shadow);
+}
+
+.skills-constellation__scene {
+  position: absolute;
+  inset: 0;
+}
+
+.skills-constellation__caption {
+  position: absolute;
+  left: 1.1rem;
+  bottom: 0.85rem;
+  z-index: 2;
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--faint);
+  pointer-events: none;
+}
+
 .skills__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));

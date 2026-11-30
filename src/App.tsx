@@ -2,9 +2,9 @@ import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
 import { TechMarquee } from "./components/TechMarquee";
 import { BackToTop } from "./components/BackToTop";
-import { CursorFollower } from "./components/CursorFollower";
 import { Hero } from "./sections/Hero";
 import { About } from "./sections/About";
+import { EditorialAtrium } from "./sections/EditorialAtrium";
 import { Skills } from "./sections/Skills";
 import { Education } from "./sections/Education";
 import { Projects } from "./sections/Projects";
@@ -39,6 +39,7 @@ export default function App() {
         <Hero />
         <TechMarquee />
         <About />
+        <EditorialAtrium />
         <Skills />
         <Education />
         <Projects />
@@ -49,7 +50,6 @@ export default function App() {
       <Footer />
 
       <BackToTop />
-      <CursorFollower />
     </>
   );
 }

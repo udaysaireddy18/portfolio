@@ -2,6 +2,7 @@ import { skillCategories } from "../data/portfolio";
 import { SectionHeading } from "../components/SectionHeading";
 import { TiltCard } from "../components/TiltCard";
 import { LayersIcon } from "../components/icons";
+import { SkillConstellation } from "../three/SkillConstellation";
 import "./skills.css";
 
 const GLYPH: Record<string, string> = {
@@ -40,6 +41,11 @@ export function Skills() {
           }
         />
 
+        <div className="skills-constellation" aria-hidden="true">
+          <SkillConstellation />
+          <span className="skills-constellation__caption mono">Interactive skill map</span>
+        </div>
+
         <div className="skills__grid">
           {skillCategories.map((category, categoryIndex) => (
             <TiltCard
@@ -48,7 +54,6 @@ export function Skills() {
               className="skills__col reveal"
               style={{ ["--reveal-delay" as string]: `${categoryIndex * 70}ms` }}
               max={7}
-              cursorLabel="SKILLS"
             >
               <div className="skills__card glass">
                 <span className="skills__watermark mono" aria-hidden="true">

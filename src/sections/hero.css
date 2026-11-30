@@ -5,6 +5,7 @@
 .hero {
   --hero-px: 0;
   --hero-py: 0;
+  --hero-progress: 0;
 
   position: relative;
   display: flex;
@@ -13,6 +14,18 @@
   padding: 7.5rem 0 5.25rem;
   overflow: clip;
   isolation: isolate;
+}
+
+/* Scroll-driven threshold: the stage falls away into the next chapter. */
+.hero__threshold-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(155, 108, 255, 0.34), transparent 52%),
+    linear-gradient(180deg, transparent 35%, var(--bg) 100%);
+  opacity: calc(var(--hero-progress) * 0.88);
 }
 
 /* ---------- Content ---------- */
@@ -30,9 +43,16 @@
   align-items: flex-start;
   gap: 1.05rem;
   max-width: 64rem;
-  /* The copy sits on a shallow depth plane and answers the pointer. */
-  translate: calc(var(--hero-px) * 5px) calc(var(--hero-py) * 4px);
-  transition: translate 760ms var(--ease-spring);
+  /* The copy sits on a shallow depth plane and answers the pointer, then
+     recedes as the scroll threshold pulls the camera into the core. */
+  translate: calc(var(--hero-px) * 5px + var(--hero-progress) * -26px)
+    calc(var(--hero-py) * 4px + var(--hero-progress) * -18px);
+  opacity: calc(1 - var(--hero-progress) * 1.15);
+  filter: blur(calc(var(--hero-progress) * 5px));
+  transition:
+    translate 760ms var(--ease-spring),
+    opacity 220ms linear,
+    filter 220ms linear;
 }
 
 .hero__topline {
@@ -325,7 +345,23 @@
   /* The pointer writes the four custom props above; the scene leans as one pod. */
   transform: translate3d(var(--stage-x), var(--stage-y), 0) rotateX(var(--stage-rx))
     rotateY(var(--stage-ry));
-  transition: transform 620ms var(--ease-spring);
+  scale: calc(1 + var(--hero-progress) * 0.16);
+  transition:
+    transform 620ms var(--ease-spring),
+    scale 240ms linear;
+}
+
+/* WebGL aurora core sits behind the CSS orbits and the illustrated avatar. */
+.hero-scene {
+  position: absolute;
+  inset: -8% -12%;
+  z-index: -2;
+  scale: calc(1 + var(--hero-progress) * 0.1);
+}
+
+:root[data-theme="light"] .hero-scene {
+  opacity: 0.72;
+  filter: saturate(0.9);
 }
 
 .hero__stage-halo {
@@ -680,7 +716,10 @@
   background: transparent;
   color: var(--faint);
   cursor: pointer;
-  transition: color var(--dur) var(--ease-out);
+  opacity: calc(1 - var(--hero-progress) * 1.4);
+  transition:
+    color var(--dur) var(--ease-out),
+    opacity 180ms linear;
 }
 
 .hero__scroll:hover {

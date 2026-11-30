@@ -5,6 +5,7 @@ import { ProjectCard } from "../components/ProjectCard";
 import { ProjectModal } from "../components/ProjectModal";
 import { SectionHeading } from "../components/SectionHeading";
 import { ArrowUpRightIcon, GithubIcon } from "../components/icons";
+import { ProjectScene } from "../three/ProjectScene";
 import "./projects.css";
 
 export function Projects() {
@@ -54,10 +55,7 @@ export function Projects() {
               </span>
             </a>
             <div className="project-teaser__art" aria-hidden="true">
-              <span className="project-teaser__tile" />
-              <span className="project-teaser__tile" />
-              <span className="project-teaser__tile" />
-              <span className="project-teaser__tile" />
+              <ProjectScene />
             </div>
           </article>
         </div>
