@@ -7,13 +7,139 @@
   --hero-py: 0;
   --hero-progress: 0;
 
+  /* The pinned stage travels through this tall track; scrolling scrubs it. */
   position: relative;
+  height: 320svh;
+  min-height: 2100px;
+  isolation: isolate;
+}
+
+.hero__viewport {
+  position: sticky;
+  top: 0;
   display: flex;
   align-items: center;
-  min-height: 100svh;
-  padding: 7.5rem 0 5.25rem;
+  height: 100svh;
+  min-height: 640px;
+  padding: 6.5rem 0 4.5rem;
   overflow: clip;
   isolation: isolate;
+}
+
+/* A one-shot opening curtain: the monogram lands, then the panels split. */
+.hero__intro {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  animation: intro-dismiss 1.85s var(--ease-in-out) forwards;
+}
+
+.hero__intro-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  background: var(--bg);
+}
+
+.hero__intro-panel--left {
+  left: 0;
+  border-right: 1px solid var(--border);
+  animation: intro-panel-left 1.85s var(--ease-in-out) forwards;
+}
+
+.hero__intro-panel--right {
+  right: 0;
+  border-left: 1px solid var(--border);
+  animation: intro-panel-right 1.85s var(--ease-in-out) forwards;
+}
+
+.hero__intro-mark {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(0.62rem, 0.48rem + 0.5vw, 0.85rem);
+  letter-spacing: 0.32em;
+  color: var(--text-strong);
+  text-align: center;
+  animation: intro-mark 1.85s var(--ease-in-out) forwards;
+}
+
+.hero__intro-mark::after {
+  content: "";
+  display: block;
+  width: min(16rem, 60vw);
+  height: 1px;
+  margin: 0.85rem auto 0;
+  background: var(--grad-accent);
+  animation: intro-line 1.85s var(--ease-in-out) forwards;
+}
+
+@keyframes intro-panel-left {
+  0%,
+  52% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-101%);
+  }
+}
+
+@keyframes intro-panel-right {
+  0%,
+  52% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(101%);
+  }
+}
+
+@keyframes intro-mark {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.7em;
+    filter: blur(8px);
+  }
+  22%,
+  58% {
+    opacity: 1;
+    letter-spacing: 0.32em;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    letter-spacing: 0.2em;
+    filter: blur(6px);
+    transform: scale(1.06);
+  }
+}
+
+@keyframes intro-line {
+  0%,
+  24% {
+    transform: scaleX(0);
+  }
+  62% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes intro-dismiss {
+  0%,
+  98% {
+    visibility: visible;
+  }
+  100% {
+    visibility: hidden;
+  }
 }
 
 /* Scroll-driven threshold: the stage falls away into the next chapter. */
@@ -26,6 +152,139 @@
     radial-gradient(circle at 50% 48%, rgba(155, 108, 255, 0.34), transparent 52%),
     linear-gradient(180deg, transparent 35%, var(--bg) 100%);
   opacity: calc(var(--hero-progress) * 0.88);
+}
+
+/* The portal opens from the core halfway through the track. */
+.hero__portal {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(216, 194, 255, 0.82) 7%,
+    rgba(155, 108, 255, 0.52) 16%,
+    rgba(107, 182, 255, 0.2) 30%,
+    transparent 58%
+  );
+  opacity: clamp(
+    0,
+    calc((var(--hero-progress) - 0.36) * 3),
+    calc((1 - var(--hero-progress)) * 5)
+  );
+  scale: calc(0.55 + var(--hero-progress) * 1.25);
+  filter: blur(calc(20px - var(--hero-progress) * 13px));
+}
+
+.hero__threshold-copy {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  width: min(90%, 900px);
+  transform: translate(-50%, -50%);
+  translate: 0 calc(var(--hero-progress) * -70px);
+  text-align: center;
+  pointer-events: none;
+  opacity: clamp(
+    0,
+    calc((var(--hero-progress) - 0.38) * 5),
+    calc((1 - var(--hero-progress)) * 6)
+  );
+}
+
+.hero__threshold-step {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--lav-300);
+}
+
+.hero__threshold-line {
+  margin-top: 0.35rem;
+  font-family: var(--font-editorial);
+  font-size: clamp(2.2rem, 1.2rem + 5vw, 5.4rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  color: var(--text-strong);
+  text-shadow: 0 20px 60px rgba(3, 5, 14, 0.85);
+}
+
+.hero__threshold-line--accent {
+  font-style: italic;
+  background: var(--grad-accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero__threshold-rule {
+  display: block;
+  width: min(22rem, 60%);
+  height: 1px;
+  margin: 1.4rem auto 0;
+  background: linear-gradient(90deg, transparent, var(--lav-300), transparent);
+}
+
+.hero__threshold-rail {
+  position: absolute;
+  right: clamp(1rem, 3vw, 3rem);
+  top: 50%;
+  z-index: 5;
+  width: 2px;
+  height: 30vh;
+  transform: translateY(-50%);
+  background: var(--border);
+  pointer-events: none;
+}
+
+.hero__threshold-rail > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleY(var(--hero-progress));
+  transform-origin: top center;
+  background: var(--grad-accent);
+  box-shadow: 0 0 14px rgba(155, 108, 255, 0.8);
+}
+
+/* Three chapter markers hand off as the pinned sequence is scrubbed. */
+.hero__chapters {
+  position: absolute;
+  left: clamp(1rem, 3vw, 3rem);
+  top: 50%;
+  z-index: 5;
+  display: grid;
+  gap: 0.6rem;
+  transform: translateY(-50%);
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--faint);
+  pointer-events: none;
+}
+
+.hero__chapters span {
+  opacity: 0;
+}
+
+.hero__chapters span:nth-child(1) {
+  opacity: clamp(0, calc(1 - var(--hero-progress) * 6), 1);
+}
+
+.hero__chapters span:nth-child(2) {
+  opacity: clamp(
+    0,
+    calc((var(--hero-progress) - 0.3) * 6),
+    calc((0.78 - var(--hero-progress)) * 6)
+  );
+}
+
+.hero__chapters span:nth-child(3) {
+  opacity: clamp(0, calc((var(--hero-progress) - 0.8) * 8), 1);
 }
 
 /* ---------- Content ---------- */
@@ -45,10 +304,10 @@
   max-width: 64rem;
   /* The copy sits on a shallow depth plane and answers the pointer, then
      recedes as the scroll threshold pulls the camera into the core. */
-  translate: calc(var(--hero-px) * 5px + var(--hero-progress) * -26px)
-    calc(var(--hero-py) * 4px + var(--hero-progress) * -18px);
-  opacity: calc(1 - var(--hero-progress) * 1.15);
-  filter: blur(calc(var(--hero-progress) * 5px));
+  translate: calc(var(--hero-px) * 5px + var(--hero-progress) * -54px)
+    calc(var(--hero-py) * 4px + var(--hero-progress) * -36px);
+  opacity: calc(1 - var(--hero-progress) * 3.1);
+  filter: blur(calc(var(--hero-progress) * 9px));
   transition:
     translate 760ms var(--ease-spring),
     opacity 220ms linear,
@@ -345,7 +604,7 @@
   /* The pointer writes the four custom props above; the scene leans as one pod. */
   transform: translate3d(var(--stage-x), var(--stage-y), 0) rotateX(var(--stage-rx))
     rotateY(var(--stage-ry));
-  scale: calc(1 + var(--hero-progress) * 0.16);
+  scale: calc(1 + var(--hero-progress) * 0.55);
   transition:
     transform 620ms var(--ease-spring),
     scale 240ms linear;
@@ -356,7 +615,7 @@
   position: absolute;
   inset: -8% -12%;
   z-index: -2;
-  scale: calc(1 + var(--hero-progress) * 0.1);
+  scale: calc(1 + var(--hero-progress) * 0.45);
 }
 
 :root[data-theme="light"] .hero-scene {
@@ -716,7 +975,7 @@
   background: transparent;
   color: var(--faint);
   cursor: pointer;
-  opacity: calc(1 - var(--hero-progress) * 1.4);
+  opacity: calc(1 - var(--hero-progress) * 5);
   transition:
     color var(--dur) var(--ease-out),
     opacity 180ms linear;
@@ -791,8 +1050,7 @@
 }
 
 @media (max-width: 980px) {
-  .hero {
-    min-height: auto;
+  .hero__viewport {
     padding-top: 8.5rem;
   }
 
@@ -815,8 +1073,17 @@
 
 @media (max-width: 640px) {
   .hero {
+    height: 240svh;
+    min-height: 1600px;
+  }
+
+  .hero__viewport {
     padding-top: 7.5rem;
     padding-bottom: 5rem;
+  }
+
+  .hero__chapters {
+    display: none;
   }
 
   .hero__title {
@@ -867,5 +1134,43 @@
 
   .hero__stage-inner {
     width: 19rem;
+  }
+}
+
+/* Reduced motion skips the pinned scrub entirely: one clean, static hero. */
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .hero__viewport {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .hero__intro,
+  .hero__threshold-veil,
+  .hero__portal,
+  .hero__threshold-copy,
+  .hero__chapters,
+  .hero__threshold-rail {
+    display: none;
+  }
+
+  .hero__copy {
+    translate: 0;
+    opacity: 1;
+    filter: none;
+  }
+
+  .hero__stage-inner,
+  .hero-scene {
+    scale: 1;
+  }
+
+  .hero__scroll {
+    opacity: 1;
   }
 }

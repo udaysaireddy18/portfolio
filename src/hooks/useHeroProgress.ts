@@ -1,9 +1,9 @@
 import { useEffect, useRef, type RefObject } from "react";
 
 /**
- * Turns the first viewport of scrolling into a 0 → 1 signal.
+ * Progress through the tall pinned hero track (0 → 1).
  *
- * The CSS var drives the page-level threshold fade while the returned ref is
+ * The CSS var drives the page-level threshold layers while the returned ref is
  * read inside the WebGL frame loop, so camera movement never re-renders React.
  */
 export function useHeroProgress(target: RefObject<HTMLElement | null>) {
@@ -19,8 +19,9 @@ export function useHeroProgress(target: RefObject<HTMLElement | null>) {
 
     const update = () => {
       frame = 0;
-      const distance = Math.max(element.offsetHeight * 0.85, 1);
-      const progress = Math.min(1, Math.max(0, window.scrollY / distance));
+      const rect = element.getBoundingClientRect();
+      const track = Math.max(element.offsetHeight - window.innerHeight, 1);
+      const progress = Math.min(1, Math.max(0, -rect.top / track));
       progressRef.current = progress;
       element.style.setProperty("--hero-progress", progress.toFixed(3));
     };

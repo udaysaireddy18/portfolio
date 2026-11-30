@@ -17,7 +17,7 @@ const nodes = [
 /** Pushes the camera toward the core as the hero leaves the viewport. */
 function CameraDepthRig({ progressRef }: { progressRef: RefObject<number> }) {
   useFrame(({ camera }, delta) => {
-    const targetZ = 7.1 - progressRef.current * 2.55;
+    const targetZ = 7.1 - progressRef.current * 3.6;
     camera.position.z = THREE.MathUtils.damp(camera.position.z, targetZ, 3.2, delta);
   });
   return null;
