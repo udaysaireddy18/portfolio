@@ -75,6 +75,8 @@ export function Hero() {
       onPointerMove={handleHeroMove}
       onPointerLeave={resetHero}
     >
+      <span className="hero__opening-sweep" aria-hidden="true" />
+
       <div className="container hero__inner">
         <div className="hero__copy">
           <div className="hero__topline reveal">

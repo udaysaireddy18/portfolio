@@ -26,6 +26,37 @@
     radial-gradient(circle at 18% 78%, rgba(107, 182, 255, 0.12), transparent 42%);
 }
 
+/* One-time light pass across the whole opening frame. */
+.hero__opening-sweep {
+  position: absolute;
+  inset: -20% -35%;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 38%,
+    rgba(142, 244, 255, 0.1) 48%,
+    rgba(155, 108, 255, 0.16) 52%,
+    transparent 62%
+  );
+  opacity: 0;
+  animation: hero-opening-sweep 1500ms var(--ease-out) 120ms 1 both;
+}
+
+@keyframes hero-opening-sweep {
+  0% {
+    translate: -70% 0;
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+  }
+  100% {
+    translate: 70% 0;
+    opacity: 0;
+  }
+}
+
 /* ---------- Content ---------- */
 
 .hero__inner {
@@ -134,6 +165,15 @@
   min-width: 2rem;
   max-width: 14rem;
   background: linear-gradient(90deg, var(--border-strong), transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: hero-rule-draw 900ms var(--ease-out) 260ms 1 forwards;
+}
+
+@keyframes hero-rule-draw {
+  to {
+    transform: scaleX(1);
+  }
 }
 
 .hero__title {
@@ -337,6 +377,20 @@
   transform: translate3d(var(--stage-x), var(--stage-y), 0) rotateX(var(--stage-rx))
     rotateY(var(--stage-ry));
   transition: transform 620ms var(--ease-spring);
+  /* Materializes after the copy starts arriving; the individual scale
+     property keeps this independent of the pointer-lean transform. */
+  opacity: 0;
+  scale: 0.94;
+  filter: blur(12px);
+  animation: hero-stage-materialize 1100ms var(--ease-spring) 260ms 1 forwards;
+}
+
+@keyframes hero-stage-materialize {
+  to {
+    opacity: 1;
+    scale: 1;
+    filter: blur(0);
+  }
 }
 
 /* WebGL aurora core sits behind the CSS orbits and the illustrated avatar. */
@@ -856,11 +910,24 @@
 /* Reduced motion keeps the composition but removes pointer parallax and
    endless decorative motion. */
 @media (prefers-reduced-motion: reduce) {
+  .hero__opening-sweep {
+    display: none;
+  }
+
   .hero__copy {
     translate: 0;
   }
 
+  .hero__name-rule {
+    transform: none;
+    animation: none;
+  }
+
   .hero__stage-inner {
     transform: none;
+    opacity: 1;
+    scale: 1;
+    filter: none;
+    animation: none;
   }
 }

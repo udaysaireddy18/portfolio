@@ -1,4 +1,4 @@
-import { useRef, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { Sparkles } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
@@ -142,6 +142,15 @@ function HeroComposition({
 export function HeroScene() {
   const profile = useDeviceProfile();
   const pulseRef = useRef(0);
+
+  // A single shockwave as the composition settles into place.
+  useEffect(() => {
+    if (!profile.enable3D) return;
+    const timer = window.setTimeout(() => {
+      pulseRef.current += 1;
+    }, 720);
+    return () => window.clearTimeout(timer);
+  }, [profile.enable3D]);
 
   return (
     <SceneCanvas
