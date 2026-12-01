@@ -14,15 +14,6 @@ const nodes = [
   { id: "tools", color: "#ff9bd2", position: [2.02, -1.16, 0.15] as [number, number, number] },
 ];
 
-/** Pushes the camera toward the core as the hero leaves the viewport. */
-function CameraDepthRig({ progressRef }: { progressRef: RefObject<number> }) {
-  useFrame(({ camera }, delta) => {
-    const targetZ = 7.1 - progressRef.current * 3.6;
-    camera.position.z = THREE.MathUtils.damp(camera.position.z, targetZ, 3.2, delta);
-  });
-  return null;
-}
-
 function SkillNode({
   color,
   position,
@@ -69,12 +60,10 @@ function SkillNode({
 function HeroComposition({
   particleCount,
   mobile,
-  progressRef,
   pulseRef,
 }: {
   particleCount: number;
   mobile: boolean;
-  progressRef: RefObject<number>;
   pulseRef: RefObject<number>;
 }) {
   const orbitRef = useRef<THREE.Group>(null);
@@ -82,15 +71,12 @@ function HeroComposition({
   useFrame((state, delta) => {
     const group = orbitRef.current;
     if (!group) return;
-    const rush = progressRef.current;
-    group.rotation.y += delta * (0.045 + rush * 0.13);
-    group.rotation.z = Math.sin(state.clock.elapsedTime * (0.24 + rush * 0.5)) * 0.055;
+    group.rotation.y += delta * 0.045;
+    group.rotation.z = Math.sin(state.clock.elapsedTime * 0.24) * 0.055;
   });
 
   return (
     <>
-      <CameraDepthRig progressRef={progressRef} />
-
       <group ref={orbitRef}>
         <EnergyCore
           radius={1.16}
@@ -153,7 +139,7 @@ function HeroComposition({
 }
 
 /** The WebGL aurora core that sits behind the illustrated avatar. */
-export function HeroScene({ progressRef }: { progressRef: RefObject<number> }) {
+export function HeroScene() {
   const profile = useDeviceProfile();
   const pulseRef = useRef(0);
 
@@ -169,7 +155,6 @@ export function HeroScene({ progressRef }: { progressRef: RefObject<number> }) {
       <HeroComposition
         particleCount={profile.particleCount}
         mobile={profile.mobile}
-        progressRef={progressRef}
         pulseRef={pulseRef}
       />
     </SceneCanvas>
