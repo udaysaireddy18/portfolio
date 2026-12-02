@@ -1,201 +1,163 @@
-import { useRef, type PointerEvent as ReactPointerEvent } from "react";
-import { certifications, education, profile, projects } from "../data/portfolio";
-import { useReducedMotion } from "../hooks/useReducedMotion";
+import { certifications, education, profile, projects, skillCategories } from "../data/portfolio";
 import { MagneticButton } from "../components/MagneticButton";
 import { SocialLinks } from "../components/SocialLinks";
-import { HeroAvatar } from "../components/HeroAvatar";
-import { RoleRotator } from "../components/RoleRotator";
-import { KineticText } from "../components/KineticText";
-import { CountUp } from "../components/CountUp";
-import { HeroScene } from "../three/HeroScene";
+import { ArrowRightIcon, ArrowUpRightIcon, CodeIcon, DatabaseIcon, GithubIcon } from "../components/icons";
 import { scrollToSection } from "../utils/scrollToSection";
-import {
-  ArrowRightIcon,
-  CameraIcon,
-  CodeIcon,
-  DatabaseIcon,
-  GlobeIcon,
-  SendIcon,
-} from "../components/icons";
 import "./hero.css";
 
+const featured = projects.find((project) => project.featured) ?? projects[0];
 const internship = education.find((item) => item.degree === "Internship");
 
-const stats = [
-  { value: "2nd", label: "Year, B.Tech CSE" },
-  { value: String(projects.length).padStart(2, "0"), label: "Flagship build" },
-  { value: String(certifications.length).padStart(2, "0"), label: "Certifications" },
-  { value: internship ? "06" : "—", label: "Month internship" },
+const stack = ["Python", "C++", "JavaScript", "MySQL", "Supabase", "Git"];
+const focusAreas = skillCategories.slice(0, 3).map((category) => category.title);
+
+const profileLines = [
+  { key: "name", value: `"${profile.name}"` },
+  { key: "role", value: `"${profile.role}"` },
+  { key: "base", value: `"${profile.location}"` },
+  { key: "focus", value: `[${focusAreas.map((area) => `"${area}"`).join(", ")}]` },
 ];
 
 export function Hero() {
-  const heroRef = useRef<HTMLElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
-
-  /**
-   * Subtle pointer parallax: the copy drifts on a shallow layer while the
-   * stage leans as one pod and its spotlight follows the cursor.
-   */
-  const handleHeroMove = (event: ReactPointerEvent<HTMLElement>) => {
-    if (reduced || event.pointerType === "touch" || !heroRef.current || !stageRef.current) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const px = (event.clientX - rect.left) / rect.width;
-    const py = (event.clientY - rect.top) / rect.height;
-
-    heroRef.current.style.setProperty("--hero-px", `${((px - 0.5) * 2).toFixed(3)}`);
-    heroRef.current.style.setProperty("--hero-py", `${((py - 0.5) * 2).toFixed(3)}`);
-
-    stageRef.current.style.setProperty("--stage-ry", `${((px - 0.5) * 9).toFixed(2)}deg`);
-    stageRef.current.style.setProperty("--stage-rx", `${((0.5 - py) * 7).toFixed(2)}deg`);
-    stageRef.current.style.setProperty("--stage-x", `${((px - 0.5) * 22).toFixed(2)}px`);
-    stageRef.current.style.setProperty("--stage-y", `${((py - 0.5) * 16).toFixed(2)}px`);
-    stageRef.current.style.setProperty("--stage-spot-x", `${(px * 100).toFixed(2)}%`);
-    stageRef.current.style.setProperty("--stage-spot-y", `${(py * 100).toFixed(2)}%`);
-  };
-
-  const resetHero = () => {
-    heroRef.current?.style.setProperty("--hero-px", "0");
-    heroRef.current?.style.setProperty("--hero-py", "0");
-    if (!stageRef.current) return;
-    stageRef.current.style.setProperty("--stage-ry", "0deg");
-    stageRef.current.style.setProperty("--stage-rx", "0deg");
-    stageRef.current.style.setProperty("--stage-x", "0px");
-    stageRef.current.style.setProperty("--stage-y", "0px");
-    stageRef.current.style.setProperty("--stage-spot-x", "50%");
-    stageRef.current.style.setProperty("--stage-spot-y", "50%");
-  };
-
   return (
-    <section
-      ref={heroRef}
-      className="hero"
-      id="home"
-      aria-labelledby="hero-title"
-      onPointerMove={handleHeroMove}
-      onPointerLeave={resetHero}
-    >
-      <span className="hero__opening-sweep" aria-hidden="true" />
-
+    <section className="hero" id="home" aria-labelledby="hero-title">
       <div className="container hero__inner">
         <div className="hero__copy">
-          <div className="hero__topline reveal">
-            <span className="hero__available">
-              <span className="hero__available-dot" aria-hidden="true" />
-              Open to internships &amp; collaborations
+          <p className="hero__kicker mono">
+            <span className="hero__available-dot" aria-hidden="true" />
+            Open to internships &amp; collaborations
+            <span className="hero__kicker-sep" aria-hidden="true">
+              /
             </span>
-            <span className="hero__loc mono">
-              <GlobeIcon width={13} height={13} />
-              {profile.location}
-            </span>
-          </div>
-
-          <p className="hero__name reveal" style={{ ["--reveal-delay" as string]: "60ms" }}>
-            <span className="hero__name-text">{profile.nameUpper}</span>
-            <span className="hero__name-rule" aria-hidden="true" />
+            {profile.location}
           </p>
+
+          <p className="hero__eyebrow mono">Portfolio / {profile.initials} / 2026</p>
 
           <h1 className="hero__title" id="hero-title">
-            <span className="hero__title-line">
-              <KineticText text="Building with code." delay={120} step={48} />
-            </span>
-            <span className="hero__title-line hero__title-line--accent">
-              <KineticText
-                text="Capturing with creativity."
-                highlight="creativity."
-                delay={240}
-                step={52}
-              />
-            </span>
+            <span>Building software.</span>
+            <span className="hero__title-accent">Learning in public.</span>
           </h1>
 
-          <p className="hero__role reveal" style={{ ["--reveal-delay" as string]: "300ms" }}>
-            <span className="sr-only">{profile.professionalTitle}</span>
-            <RoleRotator />
+          <p className="hero__role mono">
+            <CodeIcon width={15} height={15} />
+            B.Tech CSE · Python &amp; JavaScript · Data &amp; web
           </p>
 
-          <p className="hero__lead reveal" style={{ ["--reveal-delay" as string]: "360ms" }}>
-            {profile.heroLead}
-          </p>
+          <p className="hero__lead">{profile.heroLead}</p>
 
-          <div className="hero__actions reveal" style={{ ["--reveal-delay" as string]: "440ms" }}>
+          <div className="hero__actions">
             <MagneticButton onClick={() => scrollToSection("projects")}>
-              Explore My Work
+              View Projects
               <ArrowRightIcon width={17} height={17} />
             </MagneticButton>
             <MagneticButton variant="ghost" onClick={() => scrollToSection("contact")}>
               Contact Me
-              <SendIcon width={16} height={16} />
+              <ArrowUpRightIcon width={16} height={16} />
             </MagneticButton>
           </div>
 
-          <div className="hero__socials reveal" style={{ ["--reveal-delay" as string]: "520ms" }}>
-            <SocialLinks />
+          <div className="hero__socials">
+            <SocialLinks compact />
           </div>
 
-          <dl className="hero__stats reveal" style={{ ["--reveal-delay" as string]: "620ms" }}>
-            {stats.map((stat, index) => (
-              <div className="hero__stat" key={stat.label} style={{ ["--i" as string]: index }}>
-                <dt className="hero__stat-value">
-                  <CountUp value={stat.value} />
-                </dt>
-                <dd className="hero__stat-label">{stat.label}</dd>
-              </div>
-            ))}
+          <dl className="hero__meta">
+            <div className="hero__meta-item">
+              <dt className="mono">Now</dt>
+              <dd>{profile.year}</dd>
+            </div>
+            <div className="hero__meta-item">
+              <dt className="mono">Internship</dt>
+              <dd>{internship?.period ?? "—"}</dd>
+            </div>
+            <div className="hero__meta-item">
+              <dt className="mono">Builds</dt>
+              <dd>{String(projects.length).padStart(2, "0")}</dd>
+            </div>
+            <div className="hero__meta-item">
+              <dt className="mono">Certs</dt>
+              <dd>{String(certifications.length).padStart(2, "0")}</dd>
+            </div>
           </dl>
         </div>
 
-        <div className="hero__stage reveal" style={{ ["--reveal-delay" as string]: "300ms" }}>
-          <div className="hero__stage-inner" ref={stageRef}>
-            <HeroScene />
-            <span className="hero__stage-halo" aria-hidden="true" />
-            <span className="hero__stage-beam" aria-hidden="true" />
-            <span className="hero__platform" aria-hidden="true" />
-            <span className="hero__stage-spot" aria-hidden="true" />
-            <span className="hero__stage-scan" aria-hidden="true" />
-
-            <div className="hero__orbit hero__orbit--a" aria-hidden="true">
-              <span className="hero__stage-ring" />
-              <span className="hero__satellite" />
-            </div>
-            <div className="hero__orbit hero__orbit--b" aria-hidden="true">
-              <span className="hero__stage-ring hero__stage-ring--inner" />
-              <span className="hero__satellite hero__satellite--alt" />
+        <div className="hero__workspace">
+          <div className="hero__window glass">
+            <div className="hero__window-bar">
+              <span className="hero__dots" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="mono">developer.json</span>
+              <span className="hero__window-tag mono">profile</span>
             </div>
 
-            <HeroAvatar />
+            <div className="hero__terminal mono">
+              <p className="hero__command">
+                <span>$</span> cat developer.json
+              </p>
+              <pre className="hero__json">
+                <span className="hero__brace">{"{"}</span>
+                {profileLines.map((line) => (
+                  <span className="hero__json-line" key={line.key}>
+                    <span className="hero__json-key">{line.key}</span>
+                    <span className="hero__json-punc">: </span>
+                    <span className="hero__json-value">{line.value}</span>
+                    <span className="hero__json-punc">,</span>
+                  </span>
+                ))}
+                <span className="hero__brace">{"}"}</span>
+              </pre>
 
-            <span className="hero__float hero__float--a" aria-hidden="true">
-              <CodeIcon width={14} height={14} />
-              Python
-            </span>
-            <span className="hero__float hero__float--b" aria-hidden="true">
-              <DatabaseIcon width={14} height={14} />
-              Supabase
-            </span>
-            <span className="hero__float hero__float--c" aria-hidden="true">
-              <CameraIcon width={14} height={14} />
-              Photography
-            </span>
+              <p className="hero__command">
+                <span>$</span> npm run focus
+              </p>
+              <ul className="hero__stack">
+                {stack.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
 
-            <div className="hero__now glass" aria-hidden="true">
-              <span className="hero__now-label mono">currently</span>
-              <strong>2nd year B.Tech CSE</strong>
-              <span>Aditya University</span>
+              <p className="hero__command hero__command--muted">
+                <span>$</span> open featured-build
+              </p>
             </div>
           </div>
+
+          <a
+            className="hero__build glass"
+            href={featured.github}
+            target="_blank"
+            rel="noreferrer noopener"
+            aria-label={`Open ${featured.name} on GitHub`}
+          >
+            <div className="hero__build-top">
+              <span className="mono">Featured build / {featured.year}</span>
+              <GithubIcon width={17} height={17} />
+            </div>
+            <h2 className="hero__build-title">{featured.name}</h2>
+            <p className="hero__build-tagline">{featured.tagline}</p>
+            <ul className="hero__build-tags mono">
+              {featured.technologies.slice(0, 4).map((tech) => (
+                <li key={tech}>{tech}</li>
+              ))}
+              {featured.technologies.length > 4 && (
+                <li>+{featured.technologies.length - 4}</li>
+              )}
+            </ul>
+            <span className="hero__build-link">
+              View on GitHub
+              <ArrowUpRightIcon width={14} height={14} />
+            </span>
+          </a>
+
+          <p className="hero__workspace-note mono">
+            <DatabaseIcon width={13} height={13} />
+            Real projects. Verified stack. No filler.
+          </p>
         </div>
       </div>
-
-      <button
-        type="button"
-        className="hero__scroll"
-        onClick={() => scrollToSection("about")}
-        aria-label="Scroll to About section"
-      >
-        <span className="hero__scroll-mouse" aria-hidden="true" />
-        <span className="hero__scroll-text mono">scroll</span>
-      </button>
     </section>
   );
 }

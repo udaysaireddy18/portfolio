@@ -157,23 +157,6 @@
   }
 }
 
-/* Page load fade */
-@keyframes page-in {
-  from {
-    opacity: 0;
-  }
-}
-
-/* One diagonal light sweep across the viewport on first paint */
-@keyframes page-sweep {
-  from {
-    transform: translate3d(-120%, 0, 0) skewX(-12deg);
-  }
-  to {
-    transform: translate3d(120%, 0, 0) skewX(-12deg);
-  }
-}
-
 /* A sheen that travels across the hairline dividers between sections */
 @keyframes divider-sheen {
   0%,
