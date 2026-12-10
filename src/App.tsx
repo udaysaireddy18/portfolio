@@ -29,7 +29,6 @@ export default function App() {
     const onWheel = (e: WheelEvent) => {
       if (window.innerWidth <= 900) return;
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-      // let native horizontal trackpads work naturally; convert vertical wheel to horizontal
       e.preventDefault();
       el.scrollLeft += e.deltaY + e.deltaX;
     };
@@ -38,7 +37,6 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    // ensure hash navigation works in horizontal track
     const goHash = () => {
       const id = window.location.hash.replace("#", "");
       if (!id) return;
@@ -46,7 +44,7 @@ export default function App() {
       const track = trackRef.current;
       if (!target || !track) return;
       const panel = target.closest(".panel") as HTMLElement | null;
-      if (panel) track.scrollTo({ left: panel.offsetLeft - 20, behavior: "smooth" });
+      if (panel) track.scrollTo({ left: panel.offsetLeft, behavior: "smooth" });
     };
     window.addEventListener("hashchange", goHash);
     setTimeout(goHash, 50);
@@ -58,8 +56,8 @@ export default function App() {
       {!introDone && <OpeningSequence onComplete={() => setIntroDone(true)} />}
       <a className="skip-link" href="#main">Skip to content</a>
       <Navbar />
-      <div className="scroll-hint" aria-hidden="true"><span>Scroll</span><span className="scroll-hint__arrow">&rarr;</span><span>to explore</span></div>
-      <main id="main" className="scroll-track" ref={trackRef}>
+      <div className="scroll-hint" aria-hidden="true"><span>Scroll</span><span className="scroll-hint__arrow">&rarr;</span></div>
+      <main id="main" className={`scroll-track ${introDone ? "is-ready" : "is-intro"}`} data-ready={introDone ? "true" : "false"} ref={trackRef}>
         <div className="panel panel--hero"><Hero /></div>
         <div className="panel panel--full"><Marquee /><Projects /></div>
         <div className="panel panel--full"><AILiteracy /></div>

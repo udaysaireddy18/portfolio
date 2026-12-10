@@ -6,7 +6,7 @@ const items = [
 ];
 
 export function Marquee() {
-  const row = [...items, ...items];
+  const row = [...items, ...items, ...items];
   return (
     <div className="mwrap" aria-label="Tech stack">
       <div className="mwrap__label">TECHSTACK</div>
