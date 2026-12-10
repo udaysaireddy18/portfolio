@@ -1,10 +1,5 @@
-import { useEffect } from "react";
+﻿import { useEffect } from "react";
 
-/**
- * Adds `is-visible` to every `.reveal` element once it enters the viewport.
- * Runs once on mount; elements are unobserved after they appear.
- * No-ops immediately for reduced-motion users.
- */
 export function useScrollReveal() {
   useEffect(() => {
     const nodes = document.querySelectorAll<HTMLElement>(".reveal:not(.is-visible)");
@@ -13,6 +8,9 @@ export function useScrollReveal() {
       nodes.forEach((el) => el.classList.add("is-visible"));
       return;
     }
+
+    const track = document.querySelector<HTMLElement>(".scroll-track");
+    const horizontal = !!track && window.innerWidth > 900;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -23,7 +21,9 @@ export function useScrollReveal() {
           }
         });
       },
-      { threshold: 0.14, rootMargin: "0px 0px -8% 0px" },
+      horizontal
+        ? { root: track, threshold: 0.12, rootMargin: "0px -8% 0px 0px" }
+        : { threshold: 0.14, rootMargin: "0px 0px -8% 0px" },
     );
 
     nodes.forEach((el) => observer.observe(el));

@@ -1,2 +1,64 @@
-﻿/* minimal app-level styles */
-main { overflow-x: clip; }
+﻿/* Horizontal handscroll layout (desktop), vertical on small screens */
+html, body, #root { height: 100%; }
+body { overflow: hidden; }
+
+.scroll-track {
+  display: flex;
+  flex-direction: row;
+  height: 100svh;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.scroll-track > .panel {
+  flex: 0 0 auto;
+  min-width: min(100vw, 1280px);
+  width: max-content;
+  max-width: 100vw;
+  height: 100svh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-right: 1px solid var(--line);
+  background: var(--paper);
+}
+.scroll-track > .panel--wide { min-width: min(100vw, 1400px); width: min(1400px, 100vw); }
+.scroll-track > .panel--hero { min-width: 100vw; width: 100vw; }
+.scroll-track > .panel--full { min-width: min(100vw, 1180px); width: min(1180px, 100vw); }
+.scroll-track > .panel--narrow { min-width: min(100vw, 920px); width: min(920px, 100vw); }
+.scroll-track > .panel--contact { min-width: min(100vw, 1200px); width: min(1200px, 100vw); }
+
+/* Hide default scrollbar look a bit */
+.scroll-track::-webkit-scrollbar { height: 10px; }
+.scroll-track::-webkit-scrollbar-track { background: #efe8db; border-top: 1px solid var(--line); }
+.scroll-track::-webkit-scrollbar-thumb { background: #cfc3ae; border-radius: 999px; border: 2px solid #efe8db; }
+.scroll-track::-webkit-scrollbar-thumb:hover { background: #b8a98f; }
+
+.scroll-hint {
+  position: fixed; right: 1.25rem; bottom: 1.1rem; z-index: 90;
+  display: inline-flex; align-items: center; gap: .7rem;
+  padding: .7rem 1rem; border-radius: 999px;
+  background: rgba(246,241,232,0.88); border: 1px solid var(--line);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  font-family: var(--font-mono); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted);
+  box-shadow: 0 8px 20px rgba(26,26,24,.06);
+}
+.scroll-hint__arrow { color: var(--accent); font-size: .9rem; }
+
+@media (max-width: 900px) {
+  html, body, #root { height: auto; }
+  body { overflow: auto; }
+  .scroll-track {
+    display: block; height: auto; overflow: visible;
+  }
+  .scroll-track > .panel,
+  .scroll-track > .panel--wide,
+  .scroll-track > .panel--hero,
+  .scroll-track > .panel--full,
+  .scroll-track > .panel--narrow,
+  .scroll-track > .panel--contact {
+    min-width: 0; width: auto; max-width: none; height: auto; overflow: visible; border-right: 0; border-bottom: 1px solid var(--line);
+  }
+  .scroll-hint { display: none; }
+}

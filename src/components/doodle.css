@@ -1,5 +1,13 @@
-﻿.doodle { margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--line); border-radius: 22px; background: #fbf7f0; }
-.doodle__head { display:flex; justify-content:space-between; gap:1rem; align-items:flex-end; flex-wrap:wrap; margin-bottom:0.8rem; }
-.doodle__title { font-family: var(--font-display); font-size: 1rem; font-weight: 600; color: var(--ink); }
-.doodle__msg { font-family: var(--font-hand); font-size: 1.35rem; color: var(--ink-muted); }
-.doodle__canvas { width:100%; height: 180px; display:block; border-radius: 14px; background: #fffaf2; border: 1px dashed rgba(26,26,24,0.2); touch-action: none; cursor: crosshair; }
+﻿.doodle { margin-top: 1.5rem; }
+.doodle__paper { position:relative; padding: 1.4rem 1.25rem; border: 1px solid var(--line); border-radius: 22px; background: #fbf7f0; overflow:hidden; min-height: 180px; }
+.doodle__eyebrow { font-family: var(--font-mono); font-size: .62rem; letter-spacing:.16em; text-transform:uppercase; color: var(--faint); margin-bottom:.8rem; }
+.doodle__big { font-family: var(--font-serif); font-size: clamp(1.35rem, 2.4vw, 1.9rem); line-height: 1.3; color: var(--ink); max-width: 20ch; }
+.doodle__sig { margin-top: 1rem; font-family: var(--font-hand); font-size: 1.8rem; color: var(--ink-muted); }
+.doodle__orbit { position:absolute; right: 1.2rem; bottom: 1rem; width: 130px; height: 130px; border: 1px solid rgba(26,26,24,.12); border-radius: 50%; }
+.doodle__planet { position:absolute; left:50%; top:50%; width: 18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; background: var(--accent); box-shadow: 0 0 0 8px rgba(255,106,61,.08); }
+.doodle__moon { position:absolute; left:50%; top:50%; width: 100%; height: 100%; margin:-50% 0 0 -50%; animation: orbit 10s linear infinite; animation-delay: calc(var(--i) * -2.5s); }
+.doodle__moon::before { content:""; position:absolute; top:-3px; left:50%; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:#1a1a18; }
+.doodle__moon:nth-child(3) { width: 72%; height:72%; margin:-36% 0 0 -36%; animation-duration: 7s; }
+.doodle__moon:nth-child(4) { width: 46%; height:46%; margin:-23% 0 0 -23%; animation-duration: 5s; }
+@keyframes orbit { to { transform: rotate(360deg); } }
+@media (max-width: 600px){ .doodle__big{ max-width:none; padding-right: 5rem; } .doodle__orbit{ width:100px;height:100px; opacity:.8; } }
