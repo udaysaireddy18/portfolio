@@ -2,21 +2,14 @@
 import "./marquee.css";
 
 const items = [
-  "Software Development",
-  "Data & Databases",
-  "Web Experiences",
-  "Photography",
-  "Python",
-  "JavaScript",
-  "AI-powered Apps",
-  "Creative Problem Solving",
+  "C", "C++", "Python", "HTML", "CSS", "JavaScript", "MySQL", "Supabase", "Firebase", "Git", "GitHub", "Vercel", "Adobe Premiere Pro"
 ];
 
 export function Marquee() {
   const row = [...items, ...items];
   return (
-    <div className="mwrap" aria-hidden="true">
-      <div className="mwrap__label">Things I do</div>
+    <div className="mwrap" aria-label="Tech stack">
+      <div className="mwrap__label">TECHSTACK</div>
       <div className="marq">
         <div className="marq__track">
           {row.map((t, i) => (

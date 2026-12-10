@@ -10,10 +10,7 @@ export function Hero() {
         <div className="hero__blob hero__blob--b" />
         <div className="hero__grid" />
         <div className="hero__sticker hero__sticker--code">
-          <span>{"<build />"}</span>
-        </div>
-        <div className="hero__sticker hero__sticker--cam">
-          <span>photo</span>
+          <span>{"<code />"}</span>
         </div>
         <div className="hero__photo-card">
           <div className="hero__photo-inner">
@@ -27,10 +24,10 @@ export function Hero() {
               <div className="hero__photo-lines">
                 <i /><i /><i />
               </div>
-              <div className="hero__photo-caption">uday.dev</div>
+              <div className="hero__photo-caption">Uday</div>
             </div>
           </div>
-          <p className="hero__photo-note">currently building + learning</p>
+          <p className="hero__photo-note">building, learning, capturing</p>
         </div>
       </div>
 
@@ -38,8 +35,8 @@ export function Hero() {
         <div className="hero__topbar">
           <p className="hero__hello reveal">Hellooo! I am</p>
           <div className="hero__top-actions reveal">
-            <a className="pill pill--ghost" href={profile.resume} target="_blank" rel="noreferrer noopener">Resume</a>
-            <button className="pill pill--solid" onClick={() => scrollToSection("contact")}>Let&rsquo;s talk</button>
+            <a className="pill pill--ghost" href={profile.resume} target="_blank" rel="noreferrer noopener">RESUME</a>
+            <button className="pill pill--solid" onClick={() => scrollToSection("contact")}>set up a chat</button>
           </div>
         </div>
 
@@ -63,8 +60,7 @@ export function Hero() {
 
           <div className="hero__cta-row reveal">
             <button className="pill pill--solid pill--lg" onClick={() => scrollToSection("projects")}>Case Studies</button>
-            <a className="pill pill--ghost pill--lg" href={profile.resume} target="_blank" rel="noreferrer noopener">Resume</a>
-            <a className="hero__mini-link" href={`mailto:${profile.email}`}>{profile.email}</a>
+            <a className="pill pill--ghost pill--lg" href={profile.resume} target="_blank" rel="noreferrer noopener">RESUME</a>
           </div>
 
           <div className="hero__meta reveal">
