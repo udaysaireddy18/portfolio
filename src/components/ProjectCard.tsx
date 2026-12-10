@@ -65,7 +65,7 @@ export function ProjectCard({ project, index, onOpen, style }: ProjectCardProps)
         <header className="project-card__head">
           <div>
             <p className="project-card__kicker mono">
-              {project.featured ? "Featured project" : "Project"} · {project.year}
+              {project.featured ? "Featured case study" : "Project"} · {project.year}
             </p>
             <h3 className="project-card__title">{project.name}</h3>
           </div>
@@ -99,7 +99,7 @@ export function ProjectCard({ project, index, onOpen, style }: ProjectCardProps)
         <div className="project-card__actions">
           <button type="button" className="btn btn--primary btn--sm" onClick={() => onOpen(project)}>
             <span className="btn__label">
-              View showcase
+              Read case study
               <ArrowUpRightIcon width={16} height={16} />
             </span>
           </button>
