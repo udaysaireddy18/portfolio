@@ -1,5 +1,5 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
+﻿<!doctype html>
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -10,8 +10,8 @@
       content="Portfolio of Medapati Uday Sai Reddy, a B.Tech CSE student at Aditya University, aspiring software developer, and photographer."
     />
     <meta name="author" content="Medapati Uday Sai Reddy" />
-    <meta name="theme-color" content="#080a14" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#f6f1e8" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="canonical" href="https://udaysaireddy.dev/" />
 
     <!-- Open Graph -->
@@ -24,7 +24,7 @@
     />
     <meta property="og:url" content="https://udaysaireddy.dev/" />
     <meta property="og:image" content="https://udaysaireddy.dev/og-cover.svg" />
-    <meta property="og:image:alt" content="Medapati Uday Sai Reddy — Building with code. Capturing with creativity." />
+    <meta property="og:image:alt" content="Medapati Uday Sai Reddy - Building with code. Capturing with creativity." />
     <meta property="og:locale" content="en_US" />
 
     <!-- Twitter -->
@@ -39,27 +39,24 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
 
-    <!-- Fonts: preconnect + a single small set of weights -->
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Sora:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
 
-    <!-- Restore the saved theme before first paint (no flash of wrong theme) -->
+    <!-- Default to warm light theme; respect saved preference -->
     <script>
       (function () {
         try {
           var stored = localStorage.getItem("usr-theme");
-          var prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
-          var theme = stored === "light" || stored === "dark" ? stored : prefersLight ? "light" : "dark";
+          var theme = stored === "dark" || stored === "light" ? stored : "light";
           document.documentElement.dataset.theme = theme;
-          if (theme === "light") {
-            document.querySelector('meta[name="theme-color"]').setAttribute("content", "#f4f5fb");
-          }
+          document.querySelector('meta[name="theme-color"]').setAttribute("content", theme === "dark" ? "#121311" : "#f6f1e8");
         } catch (e) {
-          document.documentElement.dataset.theme = "dark";
+          document.documentElement.dataset.theme = "light";
         }
       })();
     </script>
@@ -89,9 +86,9 @@
   <body>
     <div id="root"></div>
     <noscript>
-      <div style="padding: 2rem; font-family: system-ui, sans-serif; color: #e9ecf8; background: #080a14">
+      <div style="padding: 2rem; font-family: system-ui, sans-serif; color: #1a1a18; background: #f6f1e8">
         <h1>Medapati Uday Sai Reddy</h1>
-        <p>B.Tech CSE Student • Aspiring Software Developer • Photographer</p>
+        <p>B.Tech CSE Student - Aspiring Software Developer - Photographer</p>
         <p>
           This portfolio needs JavaScript enabled. Reach me directly at
           <a href="mailto:udaysaireddy181@gmail.com">udaysaireddy181@gmail.com</a> or on

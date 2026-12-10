@@ -26,14 +26,16 @@ export const profile = {
   degree: "B.Tech in Computer Science & Engineering",
   year: "2nd Year",
   heroLead:
-    "I'm a 2nd-year B.Tech CSE student at Aditya University passionate about software development, technology, data, and photography.",
+    "2nd-year B.Tech CSE student at Aditya University building practical software, exploring data, and capturing stories through photography.",
   about: [
-    "I am a 2nd-year B.Tech CSE student at Aditya University with a passion for technology and creativity. My goal is to become a skilled software developer while also pursuing my passion for photography.",
-    "I enjoy learning new technologies, building projects, experimenting with software, and exploring creative ways to solve problems.",
+    "I'm Medapati Uday Sai Reddy, a 2nd-year B.Tech CSE student at Aditya University. I build practical software projects, learn by shipping, and use data thinking to solve real problems.",
+    "Outside code, I practice photography and video editing — the same eye for detail shapes how I design and build digital experiences.",
   ],
-  contactLead: "Have an idea, project, collaboration, or simply want to connect? Feel free to reach out.",
+  contactLead:
+    "Have an idea, project, internship opportunity, or collaboration in mind? Let's talk.",
   email: "udaysaireddy181@gmail.com",
   url: "https://udaysaireddy.dev",
+  resume: "/Uday-Sai-Reddy-Resume.pdf",
 } as const;
 
 export const socials: SocialLink[] = [

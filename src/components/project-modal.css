@@ -421,4 +421,20 @@
   .pm__dialog {
     max-height: 94dvh;
   }
-}
+}.pm__dialog { background: #fbf7f0; border: 1px solid var(--line-strong); color: var(--ink); box-shadow: 0 30px 80px -30px rgba(26,26,24,0.45); }
+.pm__head { background: linear-gradient(180deg, #f3ece1, #fbf7f0); border-bottom-color: var(--line); }
+.pm__kicker { color: var(--faint); }
+.pm__title { background: none; -webkit-background-clip: unset; background-clip: unset; color: var(--ink); }
+.pm__tagline, .pm__p, .pm__features li, .pm__arch-detail, .pm__roadmap li, .pm__note, .pm__placeholder-text { color: var(--muted); }
+.pm__jump { border-bottom-color: var(--line); background: #f7f2e9; }
+.pm__jump-btn { background: #fff; border-color: var(--line); color: var(--ink-muted); }
+.pm__jump-btn:hover { color: var(--ink); border-color: var(--line-strong); background: #fff; }
+.pm__section + .pm__section { border-top-color: var(--line); }
+.pm__h::before { background: var(--accent); }
+.pm__highlights li, .pm__features li, .pm__arch-nodes li, .pm__shot, .pm__arch-flow, .pm__placeholder { background: #fff; border-color: var(--line); box-shadow: none; }
+.pm__feature-num, .pm__arch-label svg, .pm__note svg, .pm__highlights svg { color: var(--accent); }
+.pm__arch-label { color: var(--ink); }
+.pm__flow-chip { background: #f3ece1; color: var(--ink-muted); }
+.pm__close { background: #fff; border-color: var(--line); color: var(--ink); }
+.pm__close:hover { border-color: var(--line-strong); color: var(--ink); }
+.pm__roadmap-dot { border-color: var(--accent); box-shadow: none; background: rgba(255,106,61,0.15); }
