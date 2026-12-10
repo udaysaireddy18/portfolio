@@ -1,0 +1,10 @@
+﻿.side { background: var(--paper); }
+.side__head { margin-bottom: 1.8rem; }
+.side__title { margin-top:.7rem; font-size: clamp(2rem, 4.8vw, 4rem); line-height:.95; letter-spacing:-0.05em; }
+.side__title .serif { font-family: var(--font-serif); font-style: italic; font-weight:400; color: var(--ink-muted); }
+.side__grid { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:1rem; }
+.side-card { background:#fbf7f0; border:1px solid var(--line); border-radius:24px; padding:1.5rem; min-height: 220px; }
+.side-card__num { font-family: var(--font-mono); font-size:.62rem; letter-spacing:.14em; color: var(--accent); margin-bottom: 1rem; }
+.side-card__title { font-size: 1.4rem; line-height:1.1; letter-spacing:-0.03em; margin-bottom:.8rem; }
+.side-card__text { color: var(--muted); line-height:1.8; font-size: .94rem; }
+@media (max-width: 900px){ .side__grid{ grid-template-columns:1fr; } }

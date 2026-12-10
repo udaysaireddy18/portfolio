@@ -1,5 +1,5 @@
 ﻿import { useState } from "react";
-import { projects, profile } from "../data/portfolio";
+import { projects } from "../data/portfolio";
 import type { Project } from "../data/types";
 import { ProjectModal } from "../components/ProjectModal";
 import "./projects.css";
@@ -11,10 +11,10 @@ export function Projects() {
       <div className="container container--wide">
         <div className="projects__head reveal">
           <div>
-            <p className="eyebrow">Case studies</p>
-            <h2 className="projects__title" id="projects-heading">Things I&rsquo;ve <span className="serif">built.</span></h2>
+            <p className="eyebrow">Selected work</p>
+            <h2 className="projects__title" id="projects-heading">Case studies</h2>
           </div>
-          <a className="projects__all" href="https://github.com/udaysaireddy18" target="_blank" rel="noreferrer noopener">See GitHub &rarr;</a>
+          <a className="projects__all" href="https://github.com/udaysaireddy18" target="_blank" rel="noreferrer noopener">Click to see all &gt;</a>
         </div>
 
         <div className="projects__grid">
@@ -74,7 +74,7 @@ export function Projects() {
               <p className="pcard__more-hand">more coming soon...</p>
               <h3 className="pcard__name">More projects on the way</h3>
               <p className="pcard__desc">I&rsquo;m building and learning in public. New case studies will land here as they ship.</p>
-              <a className="pill pill--ghost" href={`mailto:${profile.email}`}>Work with me &rarr;</a>
+              <a className="pill pill--ghost" href="https://github.com/udaysaireddy18" target="_blank" rel="noreferrer noopener">See GitHub &rarr;</a>
             </div>
           </article>
         </div>

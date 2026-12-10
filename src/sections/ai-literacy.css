@@ -1,0 +1,11 @@
+﻿.ai { background: var(--paper-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.ai__head { margin-bottom: 1.8rem; }
+.ai__title { margin-top: .7rem; font-size: clamp(2rem, 4.8vw, 4rem); line-height: .95; letter-spacing: -0.05em; }
+.ai__title .serif { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--ink-muted); }
+.ai__grid { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
+.ai-card { background:#fbf7f0; border:1px solid var(--line); border-radius: 24px; padding: 1.4rem; }
+.ai-card__title { font-size: 1.35rem; margin-bottom: 1rem; letter-spacing:-0.03em; }
+.ai-card__list { display:flex; flex-direction:column; gap: .85rem; }
+.ai-card__list li { color: var(--muted); line-height: 1.75; padding-left: 1rem; position:relative; }
+.ai-card__list li::before { content:""; position:absolute; left:0; top:.7em; width:5px; height:5px; border-radius:50%; background: var(--accent); }
+@media (max-width: 900px){ .ai__grid{ grid-template-columns:1fr; } }
