@@ -1,6 +1,5 @@
 ﻿/* Horizontal handscroll layout (desktop), vertical on small screens */
 html, body, #root { height: 100%; }
-body { overflow: hidden; }
 
 .scroll-track {
   display: flex;
@@ -41,6 +40,29 @@ body { overflow: hidden; }
 .scroll-track::-webkit-scrollbar-thumb:hover { background: #8f7f64; }
 .scroll-track { scrollbar-color: #b9aa90 #efe8db; scrollbar-width: thin; }
 
+/* Normal vertical layout option */
+.scroll-track.layout-vertical {
+  display: block;
+  height: auto;
+  overflow: visible;
+  scroll-snap-type: none;
+  cursor: auto;
+}
+.scroll-track.layout-vertical > .panel,
+.scroll-track.layout-vertical > .panel--wide,
+.scroll-track.layout-vertical > .panel--hero,
+.scroll-track.layout-vertical > .panel--full,
+.scroll-track.layout-vertical > .panel--narrow,
+.scroll-track.layout-vertical > .panel--contact {
+  min-width: 0;
+  width: auto;
+  max-width: none;
+  height: auto;
+  overflow: visible;
+  border-right: 0;
+  border-bottom: 1px solid var(--line);
+}
+
 .scroll-ui {
   position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 120;
   display: inline-flex; align-items: center; gap: .75rem;
@@ -54,7 +76,13 @@ body { overflow: hidden; }
   background: #fffaf2; color: var(--ink); cursor: pointer; font: inherit; line-height: 1;
 }
 .scroll-ui__btn:hover { background: var(--ink); color: #f6f1e8; }
-.scroll-ui__track { width: min(28vw, 220px); height: 4px; border-radius: 999px; background: rgba(26,26,24,.1); overflow: hidden; }
+.scroll-ui__mode {
+  border: 1px solid var(--line); background: transparent; color: var(--ink-muted);
+  border-radius: 999px; padding: .45rem .75rem; font-family: var(--font-mono); font-size: .58rem;
+  letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+}
+.scroll-ui__mode.is-active { background: var(--ink); color: #f6f1e8; border-color: var(--ink); }
+.scroll-ui__track { width: min(24vw, 200px); height: 4px; border-radius: 999px; background: rgba(26,26,24,.1); overflow: hidden; }
 .scroll-ui__bar { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #ff6a3d, #f2c94c); transition: width 120ms linear; }
 .scroll-ui__hint {
   display: inline-flex; align-items: center; gap: .55rem;
@@ -74,7 +102,7 @@ main[data-ready="true"] .hero .reveal:nth-child(3) { animation-delay: .2s; }
 
 @media (max-width: 900px) {
   html, body, #root { height: auto; }
-  body { overflow: auto; }
+  body { overflow: auto !important; }
   .scroll-track {
     display: block; height: auto; overflow: visible; scroll-snap-type: none; cursor: auto;
   }
@@ -86,5 +114,6 @@ main[data-ready="true"] .hero .reveal:nth-child(3) { animation-delay: .2s; }
   .scroll-track > .panel--contact {
     min-width: 0; width: auto; max-width: none; height: auto; overflow: visible; border-right: 0; border-bottom: 1px solid var(--line);
   }
-  .scroll-ui { display: none; }
+  .scroll-ui { left: 1rem; right: 1rem; transform: none; justify-content: center; flex-wrap: wrap; bottom: .75rem; }
+  .scroll-ui__track, .scroll-ui__btn { display: none; }
 }

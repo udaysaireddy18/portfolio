@@ -22,15 +22,24 @@ export default function App() {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [introDone, setIntroDone] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [layout, setLayout] = useState<"horizontal" | "vertical">("horizontal");
   useScrollReveal();
 
   useEffect(() => {
     const el = trackRef.current;
     if (!el) return;
 
+    const normalize = (e: WheelEvent) => {
+      let dx = e.deltaX;
+      let dy = e.deltaY;
+      if (e.deltaMode === 1) { dx *= 16; dy *= 16; }
+      if (e.deltaMode === 2) { dx *= window.innerWidth; dy *= window.innerHeight; }
+      return { dx, dy };
+    };
+
     const canScrollY = (node: HTMLElement | null, deltaY: number) => {
       let cur: HTMLElement | null = node;
-      while (cur && cur !== el) {
+      while (cur && cur !== document.body) {
         const style = window.getComputedStyle(cur);
         const oy = style.overflowY;
         const scrollable = (oy === "auto" || oy === "scroll" || oy === "overlay") && cur.scrollHeight > cur.clientHeight + 2;
@@ -44,24 +53,23 @@ export default function App() {
     };
 
     const onWheel = (e: WheelEvent) => {
-      if (window.innerWidth <= 900) return;
+      if (layout !== "horizontal" || window.innerWidth <= 900) return;
       if (e.ctrlKey) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest("textarea, input, select, .pm__body")) return;
-
-      // If user is scrolling vertically inside an inner scroll area (like modal body), don't hijack.
-      if (Math.abs(e.deltaY) >= Math.abs(e.deltaX) && canScrollY(target, e.deltaY)) return;
-
-      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      const { dx, dy } = normalize(e);
+      if (Math.abs(dy) >= Math.abs(dx) && canScrollY(target, dy)) return;
+      const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
       if (!delta) return;
       const max = el.scrollWidth - el.clientWidth;
       if (max <= 0) return;
       e.preventDefault();
       el.scrollLeft += delta;
     };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, []);
+
+    window.addEventListener("wheel", onWheel, { passive: false, capture: true });
+    return () => window.removeEventListener("wheel", onWheel, { capture: true } as EventListenerOptions);
+  }, [layout]);
 
   useEffect(() => {
     const el = trackRef.current;
@@ -73,7 +81,7 @@ export default function App() {
     let pid = 0;
 
     const onDown = (e: PointerEvent) => {
-      if (window.innerWidth <= 900) return;
+      if (layout !== "horizontal" || window.innerWidth <= 900) return;
       if (e.button !== 0) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest("a, button, input, textarea, select, label, .doodle__canvas, .pm, .scroll-ui")) return;
@@ -113,7 +121,7 @@ export default function App() {
       el.removeEventListener("pointerup", onUp);
       el.removeEventListener("pointercancel", onUp);
     };
-  }, []);
+  }, [layout]);
 
   useEffect(() => {
     const goHash = () => {
@@ -146,17 +154,36 @@ export default function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = trackRef.current;
-      if (!el || window.innerWidth <= 900) return;
+      if (!el || layout !== "horizontal" || window.innerWidth <= 900) return;
       if (e.key === "ArrowRight") { e.preventDefault(); el.scrollBy({ left: Math.round(window.innerWidth * 0.85), behavior: "smooth" }); }
       if (e.key === "ArrowLeft") { e.preventDefault(); el.scrollBy({ left: -Math.round(window.innerWidth * 0.85), behavior: "smooth" }); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [layout]);
+
+  useEffect(() => {
+    const apply = () => {
+      const desktop = window.innerWidth > 900;
+      document.body.style.overflow = desktop && layout === "horizontal" ? "hidden" : "";
+      document.documentElement.style.overflow = desktop && layout === "horizontal" ? "hidden" : "";
+    };
+    apply();
+    window.addEventListener("resize", apply);
+    return () => {
+      window.removeEventListener("resize", apply);
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
+    };
+  }, [layout]);
 
   const scrollByPage = (dir: number) => {
     const el = trackRef.current;
     if (!el) return;
+    if (layout === "vertical" || window.innerWidth <= 900) {
+      window.scrollBy({ top: dir * Math.round(window.innerHeight * 0.85), behavior: "smooth" });
+      return;
+    }
     el.scrollBy({ left: dir * Math.round(window.innerWidth * 0.85), behavior: "smooth" });
   };
 
@@ -166,12 +193,18 @@ export default function App() {
       <a className="skip-link" href="#main">Skip to content</a>
       <Navbar />
       <div className="scroll-ui" aria-label="Scroll controls">
-        <button type="button" className="scroll-ui__btn" onClick={() => scrollByPage(-1)} aria-label="Scroll left">&larr;</button>
-        <div className="scroll-ui__track" aria-hidden="true"><div className="scroll-ui__bar" style={{ width: `${progress}%` }} /></div>
-        <div className="scroll-ui__hint"><span>Scroll / drag</span><span className="scroll-hint__arrow">&rarr;</span></div>
-        <button type="button" className="scroll-ui__btn" onClick={() => scrollByPage(1)} aria-label="Scroll right">&rarr;</button>
+        <button type="button" className={`scroll-ui__mode ${layout === "horizontal" ? "is-active" : ""}`} onClick={() => setLayout("horizontal")}>Side scroll</button>
+        <button type="button" className={`scroll-ui__mode ${layout === "vertical" ? "is-active" : ""}`} onClick={() => setLayout("vertical")}>Normal scroll</button>
+        {layout === "horizontal" && (
+          <>
+            <button type="button" className="scroll-ui__btn" onClick={() => scrollByPage(-1)} aria-label="Scroll left">&larr;</button>
+            <div className="scroll-ui__track" aria-hidden="true"><div className="scroll-ui__bar" style={{ width: `${progress}%` }} /></div>
+            <button type="button" className="scroll-ui__btn" onClick={() => scrollByPage(1)} aria-label="Scroll right">&rarr;</button>
+          </>
+        )}
+        <div className="scroll-ui__hint"><span>{layout === "horizontal" ? "Wheel / drag / arrows" : "Scroll down"}</span>{layout === "horizontal" && <span className="scroll-hint__arrow">&rarr;</span>}</div>
       </div>
-      <main id="main" className={`scroll-track ${introDone ? "is-ready" : "is-intro"}`} data-ready={introDone ? "true" : "false"} ref={trackRef}>
+      <main id="main" className={`scroll-track ${introDone ? "is-ready" : "is-intro"} layout-${layout}`} data-ready={introDone ? "true" : "false"} data-layout={layout} ref={trackRef}>
         <div className="panel panel--hero"><Hero /></div>
         <div className="panel panel--full"><Marquee /><Projects /></div>
         <div className="panel panel--full"><AILiteracy /></div>
