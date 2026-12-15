@@ -27,11 +27,31 @@ export default function App() {
   useEffect(() => {
     const el = trackRef.current;
     if (!el) return;
+
+    const canScrollY = (node: HTMLElement | null, deltaY: number) => {
+      let cur: HTMLElement | null = node;
+      while (cur && cur !== el) {
+        const style = window.getComputedStyle(cur);
+        const oy = style.overflowY;
+        const scrollable = (oy === "auto" || oy === "scroll" || oy === "overlay") && cur.scrollHeight > cur.clientHeight + 2;
+        if (scrollable) {
+          if (deltaY < 0 && cur.scrollTop > 0) return true;
+          if (deltaY > 0 && cur.scrollTop + cur.clientHeight < cur.scrollHeight - 1) return true;
+        }
+        cur = cur.parentElement;
+      }
+      return false;
+    };
+
     const onWheel = (e: WheelEvent) => {
       if (window.innerWidth <= 900) return;
       if (e.ctrlKey) return;
       const target = e.target as HTMLElement | null;
-      if (target?.closest("textarea, input, select")) return;
+      if (target?.closest("textarea, input, select, .pm__body")) return;
+
+      // If user is scrolling vertically inside an inner scroll area (like modal body), don't hijack.
+      if (Math.abs(e.deltaY) >= Math.abs(e.deltaX) && canScrollY(target, e.deltaY)) return;
+
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
       if (!delta) return;
       const max = el.scrollWidth - el.clientWidth;
@@ -39,14 +59,15 @@ export default function App() {
       e.preventDefault();
       el.scrollLeft += delta;
     };
-    window.addEventListener("wheel", onWheel, { passive: false });
-    return () => window.removeEventListener("wheel", onWheel);
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
   }, []);
 
   useEffect(() => {
     const el = trackRef.current;
     if (!el) return;
     let down = false;
+    let dragging = false;
     let startX = 0;
     let startLeft = 0;
     let pid = 0;
@@ -55,32 +76,42 @@ export default function App() {
       if (window.innerWidth <= 900) return;
       if (e.button !== 0) return;
       const target = e.target as HTMLElement | null;
-      if (target?.closest("a, button, input, textarea, select, label, .doodle__canvas, .pm")) return;
+      if (target?.closest("a, button, input, textarea, select, label, .doodle__canvas, .pm, .scroll-ui")) return;
       down = true;
+      dragging = false;
       pid = e.pointerId;
       startX = e.clientX;
       startLeft = el.scrollLeft;
-      el.classList.add("is-dragging");
     };
     const onMove = (e: PointerEvent) => {
       if (!down || e.pointerId !== pid) return;
-      el.scrollLeft = startLeft - (e.clientX - startX);
+      const dx = e.clientX - startX;
+      if (!dragging) {
+        if (Math.abs(dx) < 8) return;
+        dragging = true;
+        el.classList.add("is-dragging");
+        try { el.setPointerCapture(pid); } catch { /* noop */ }
+      }
+      el.scrollLeft = startLeft - dx;
+      e.preventDefault();
     };
     const onUp = (e: PointerEvent) => {
-      if (!down || e.pointerId !== pid) return;
+      if (pid && e.pointerId !== pid) return;
       down = false;
+      dragging = false;
       el.classList.remove("is-dragging");
+      try { if (el.hasPointerCapture(pid)) el.releasePointerCapture(pid); } catch { /* noop */ }
     };
 
     el.addEventListener("pointerdown", onDown);
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
     return () => {
       el.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp);
     };
   }, []);
 

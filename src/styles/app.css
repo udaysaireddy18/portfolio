@@ -16,8 +16,6 @@ body { overflow: hidden; }
 }
 .scroll-track:active { cursor: grabbing; }
 .scroll-track.is-dragging { cursor: grabbing; user-select: none; }
-.scroll-track.is-dragging * { pointer-events: none; }
-.scroll-track.is-dragging .scroll-ui, .scroll-track.is-dragging .scroll-ui * { pointer-events: auto; }
 .scroll-track > .panel {
   flex: 0 0 auto;
   min-width: 100vw;

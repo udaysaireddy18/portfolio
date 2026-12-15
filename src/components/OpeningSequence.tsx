@@ -31,15 +31,15 @@ export function OpeningSequence({ onComplete }: OpeningSequenceProps) {
     }
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const timer = window.setTimeout(finish, 2400);
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" || event.key === "Enter" || event.key === " ") finish();
-    };
+    const timer = window.setTimeout(finish, 2200);
+    const handleKey = () => finish();
     window.addEventListener("keydown", handleKey);
+    window.addEventListener("wheel", handleKey, { passive: true });
     return () => {
       document.body.style.overflow = prev;
       window.clearTimeout(timer);
       window.removeEventListener("keydown", handleKey);
+      window.removeEventListener("wheel", handleKey);
       if (exitTimer.current) window.clearTimeout(exitTimer.current);
     };
   }, [finish, onComplete, reduced]);
@@ -47,7 +47,7 @@ export function OpeningSequence({ onComplete }: OpeningSequenceProps) {
   if (!visible) return null;
 
   return (
-    <div className={`intro ${phase === "out" ? "is-out" : ""}`} role="dialog" aria-modal="true" aria-label="Opening animation" onClick={finish}>
+    <div className={`intro ${phase === "out" ? "is-out" : ""}`} role="dialog" aria-modal="true" aria-label="Opening animation" onClick={finish} onPointerDown={finish}>
       <div className="intro__inner">
         <p className="intro__eyebrow">portfolio / 2026</p>
         <h2 className="intro__name" aria-label="Uday Sai Reddy">
@@ -57,7 +57,7 @@ export function OpeningSequence({ onComplete }: OpeningSequenceProps) {
         <p className="intro__role"><span>software developer</span><span className="intro__dot" /><span>photographer</span></p>
         <div className="intro__bar"><span className="intro__bar-fill" /></div>
       </div>
-      <button type="button" className="intro__skip" onClick={finish}>Skip</button>
+      <button type="button" className="intro__skip" onClick={(e) => { e.stopPropagation(); finish(); }}>Skip</button>
     </div>
   );
 }
