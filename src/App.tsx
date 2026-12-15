@@ -29,12 +29,59 @@ export default function App() {
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       if (window.innerWidth <= 900) return;
-      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      if (e.ctrlKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("textarea, input, select")) return;
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!delta) return;
+      const max = el.scrollWidth - el.clientWidth;
+      if (max <= 0) return;
       e.preventDefault();
-      el.scrollLeft += e.deltaY + e.deltaX;
+      el.scrollLeft += delta;
     };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
+    window.addEventListener("wheel", onWheel, { passive: false });
+    return () => window.removeEventListener("wheel", onWheel);
+  }, []);
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    let down = false;
+    let startX = 0;
+    let startLeft = 0;
+    let pid = 0;
+
+    const onDown = (e: PointerEvent) => {
+      if (window.innerWidth <= 900) return;
+      if (e.button !== 0) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("a, button, input, textarea, select, label, .doodle__canvas, .pm")) return;
+      down = true;
+      pid = e.pointerId;
+      startX = e.clientX;
+      startLeft = el.scrollLeft;
+      el.classList.add("is-dragging");
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!down || e.pointerId !== pid) return;
+      el.scrollLeft = startLeft - (e.clientX - startX);
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!down || e.pointerId !== pid) return;
+      down = false;
+      el.classList.remove("is-dragging");
+    };
+
+    el.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+    return () => {
+      el.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
   }, []);
 
   useEffect(() => {
