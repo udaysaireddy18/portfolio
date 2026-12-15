@@ -12,7 +12,9 @@ body { overflow: hidden; }
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
   scroll-snap-type: x proximity;
+  cursor: grab;
 }
+.scroll-track:active { cursor: grabbing; }
 .scroll-track > .panel {
   flex: 0 0 auto;
   min-width: 100vw;
@@ -31,25 +33,35 @@ body { overflow: hidden; }
 .scroll-track > .panel--narrow,
 .scroll-track > .panel--contact { min-width: 100vw; width: 100vw; }
 
-/* Hide default scrollbar look a bit */
-.scroll-track::-webkit-scrollbar { height: 10px; }
+/* Visible horizontal scrollbar */
+.scroll-track::-webkit-scrollbar { height: 12px; }
 .scroll-track::-webkit-scrollbar-track { background: #efe8db; border-top: 1px solid var(--line); }
-.scroll-track::-webkit-scrollbar-thumb { background: #cfc3ae; border-radius: 999px; border: 2px solid #efe8db; }
-.scroll-track::-webkit-scrollbar-thumb:hover { background: #b8a98f; }
+.scroll-track::-webkit-scrollbar-thumb { background: #b9aa90; border-radius: 999px; border: 2px solid #efe8db; }
+.scroll-track::-webkit-scrollbar-thumb:hover { background: #8f7f64; }
+.scroll-track { scrollbar-color: #b9aa90 #efe8db; scrollbar-width: thin; }
 
-.scroll-hint {
-  position: fixed; right: 1.25rem; bottom: 1.1rem; z-index: 90;
-  display: inline-flex; align-items: center; gap: .7rem;
-  padding: .7rem 1rem; border-radius: 999px;
-  background: rgba(246,241,232,0.9); border: 1px solid var(--line);
+.scroll-ui {
+  position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 120;
+  display: inline-flex; align-items: center; gap: .75rem;
+  padding: .65rem .8rem; border-radius: 999px;
+  background: rgba(246,241,232,0.92); border: 1px solid var(--line);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  font-family: var(--font-mono); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted);
-  box-shadow: 0 8px 20px rgba(26,26,24,.06);
-  animation: hintPulse 2.2s ease-in-out infinite;
+  box-shadow: 0 10px 24px rgba(26,26,24,.08);
+}
+.scroll-ui__btn {
+  width: 2rem; height: 2rem; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: #fffaf2; color: var(--ink); cursor: pointer; font: inherit; line-height: 1;
+}
+.scroll-ui__btn:hover { background: var(--ink); color: #f6f1e8; }
+.scroll-ui__track { width: min(28vw, 220px); height: 4px; border-radius: 999px; background: rgba(26,26,24,.1); overflow: hidden; }
+.scroll-ui__bar { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #ff6a3d, #f2c94c); transition: width 120ms linear; }
+.scroll-ui__hint {
+  display: inline-flex; align-items: center; gap: .55rem;
+  font-family: var(--font-mono); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-muted);
+  white-space: nowrap;
 }
 .scroll-hint__arrow { color: var(--accent); font-size: .9rem; display:inline-block; animation: hintArrow 1.4s ease-in-out infinite; }
 @keyframes hintArrow { 0%,100%{ transform: translateX(0);} 50%{ transform: translateX(6px);} }
-@keyframes hintPulse { 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-2px);} }
 
 /* Intro-driven entrance */
 main[data-ready="false"] .hero .reveal { opacity: 0 !important; transform: translateY(28px); }
@@ -63,7 +75,7 @@ main[data-ready="true"] .hero .reveal:nth-child(3) { animation-delay: .2s; }
   html, body, #root { height: auto; }
   body { overflow: auto; }
   .scroll-track {
-    display: block; height: auto; overflow: visible; scroll-snap-type: none;
+    display: block; height: auto; overflow: visible; scroll-snap-type: none; cursor: auto;
   }
   .scroll-track > .panel,
   .scroll-track > .panel--wide,
@@ -73,5 +85,5 @@ main[data-ready="true"] .hero .reveal:nth-child(3) { animation-delay: .2s; }
   .scroll-track > .panel--contact {
     min-width: 0; width: auto; max-width: none; height: auto; overflow: visible; border-right: 0; border-bottom: 1px solid var(--line);
   }
-  .scroll-hint { display: none; }
+  .scroll-ui { display: none; }
 }

@@ -21,6 +21,7 @@ import "./styles/app.css";
 export default function App() {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [introDone, setIntroDone] = useState(false);
+  const [progress, setProgress] = useState(0);
   useScrollReveal();
 
   useEffect(() => {
@@ -51,12 +52,47 @@ export default function App() {
     return () => window.removeEventListener("hashchange", goHash);
   }, []);
 
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const onScroll = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      setProgress(max > 0 ? (el.scrollLeft / max) * 100 : 0);
+    };
+    onScroll();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => { el.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = trackRef.current;
+      if (!el || window.innerWidth <= 900) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); el.scrollBy({ left: Math.round(window.innerWidth * 0.85), behavior: "smooth" }); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); el.scrollBy({ left: -Math.round(window.innerWidth * 0.85), behavior: "smooth" }); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const scrollByPage = (dir: number) => {
+    const el = trackRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * Math.round(window.innerWidth * 0.85), behavior: "smooth" });
+  };
+
   return (
     <>
       {!introDone && <OpeningSequence onComplete={() => setIntroDone(true)} />}
       <a className="skip-link" href="#main">Skip to content</a>
       <Navbar />
-      <div className="scroll-hint" aria-hidden="true"><span>Scroll</span><span className="scroll-hint__arrow">&rarr;</span></div>
+      <div className="scroll-ui" aria-label="Scroll controls">
+        <button type="button" className="scroll-ui__btn" onClick={() => scrollByPage(-1)} aria-label="Scroll left">&larr;</button>
+        <div className="scroll-ui__track" aria-hidden="true"><div className="scroll-ui__bar" style={{ width: `${progress}%` }} /></div>
+        <div className="scroll-ui__hint"><span>Scroll / drag</span><span className="scroll-hint__arrow">&rarr;</span></div>
+        <button type="button" className="scroll-ui__btn" onClick={() => scrollByPage(1)} aria-label="Scroll right">&rarr;</button>
+      </div>
       <main id="main" className={`scroll-track ${introDone ? "is-ready" : "is-intro"}`} data-ready={introDone ? "true" : "false"} ref={trackRef}>
         <div className="panel panel--hero"><Hero /></div>
         <div className="panel panel--full"><Marquee /><Projects /></div>
