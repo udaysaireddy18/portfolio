@@ -45,12 +45,12 @@ export default function App() {
       // Only allow native vertical scrolling inside the case-study modal body.
       if (target?.closest("textarea, input, select, .pm__body")) return;
       const { dx, dy } = normalize(e);
-      const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-      if (!delta) return;
+      const base = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+      if (!base) return;
       const max = el.scrollWidth - el.clientWidth;
       if (max <= 0) return;
       e.preventDefault();
-      el.scrollLeft = Math.max(0, Math.min(max, el.scrollLeft + delta));
+      el.scrollLeft = Math.max(0, Math.min(max, el.scrollLeft + base * 1.6));
     };
 
     // Listen on both window and the track so mouse wheel works regardless of focus/target.
