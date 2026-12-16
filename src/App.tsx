@@ -32,43 +32,34 @@ export default function App() {
     const normalize = (e: WheelEvent) => {
       let dx = e.deltaX;
       let dy = e.deltaY;
+      // deltaMode: 0=pixel, 1=line, 2=page
       if (e.deltaMode === 1) { dx *= 16; dy *= 16; }
       if (e.deltaMode === 2) { dx *= window.innerWidth; dy *= window.innerHeight; }
       return { dx, dy };
-    };
-
-    const canScrollY = (node: HTMLElement | null, deltaY: number) => {
-      let cur: HTMLElement | null = node;
-      while (cur && cur !== document.body) {
-        const style = window.getComputedStyle(cur);
-        const oy = style.overflowY;
-        const scrollable = (oy === "auto" || oy === "scroll" || oy === "overlay") && cur.scrollHeight > cur.clientHeight + 2;
-        if (scrollable) {
-          if (deltaY < 0 && cur.scrollTop > 0) return true;
-          if (deltaY > 0 && cur.scrollTop + cur.clientHeight < cur.scrollHeight - 1) return true;
-        }
-        cur = cur.parentElement;
-      }
-      return false;
     };
 
     const onWheel = (e: WheelEvent) => {
       if (layout !== "horizontal" || window.innerWidth <= 900) return;
       if (e.ctrlKey) return;
       const target = e.target as HTMLElement | null;
+      // Only allow native vertical scrolling inside the case-study modal body.
       if (target?.closest("textarea, input, select, .pm__body")) return;
       const { dx, dy } = normalize(e);
-      if (Math.abs(dy) >= Math.abs(dx) && canScrollY(target, dy)) return;
       const delta = Math.abs(dx) > Math.abs(dy) ? dx : dy;
       if (!delta) return;
       const max = el.scrollWidth - el.clientWidth;
       if (max <= 0) return;
       e.preventDefault();
-      el.scrollLeft += delta;
+      el.scrollLeft = Math.max(0, Math.min(max, el.scrollLeft + delta));
     };
 
+    // Listen on both window and the track so mouse wheel works regardless of focus/target.
     window.addEventListener("wheel", onWheel, { passive: false, capture: true });
-    return () => window.removeEventListener("wheel", onWheel, { capture: true } as EventListenerOptions);
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      window.removeEventListener("wheel", onWheel, { capture: true } as EventListenerOptions);
+      el.removeEventListener("wheel", onWheel);
+    };
   }, [layout]);
 
   useEffect(() => {

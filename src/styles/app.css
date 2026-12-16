@@ -6,11 +6,11 @@ html, body, #root { height: 100%; }
   flex-direction: row;
   height: 100svh;
   overflow-x: auto;
-  overflow-y: hidden;
+  overflow-y: clip;
   scroll-behavior: smooth;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: none;
   cursor: grab;
 }
 .scroll-track:active { cursor: grabbing; }
@@ -24,7 +24,7 @@ html, body, #root { height: 100%; }
   overflow-x: hidden;
   border-right: 1px solid var(--line);
   background: var(--paper);
-  scroll-snap-align: start;
+  scroll-snap-align: none;
   position: relative;
 }
 .scroll-track > .panel--wide,
