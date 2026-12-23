@@ -1,0 +1,3 @@
+"use client";
+import { useEffect } from "react";
+export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) { useEffect(() => { console.error(error); }, [error]); return <main id="main" className="solid relative grid min-h-dvh place-content-center px-6"><h1 className="text-[clamp(2.5rem,7vw,6rem)]">This page stopped working.</h1><p className="mt-5 max-w-lg text-lg">The rest of the site is unaffected.{error.digest && ` Reference: ${error.digest}`}</p><div className="mt-8 flex gap-3"><button type="button" className="btn btn-solid" onClick={reset}>Try again</button>{/* A full load, so nothing from the failed page is kept. */}<a className="btn" href="/professional">Open the simple version</a></div></main>; }

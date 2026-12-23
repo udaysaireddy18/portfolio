@@ -1,224 +1,58 @@
 import { describe, expect, it } from "vitest";
-import {
-  CLASSIC_REFS,
-  SAMPLE_GRAPH,
-  binarySearchSteps,
-  pageReplacement,
-  runGraph,
-  sortSteps,
-  type GraphAlgo,
-  type SortAlgo,
-} from "@/lib/labs/algorithms";
-import { SAMPLE_PROCESSES, schedule, type SchedAlgo } from "@/lib/labs/os";
-import { COUNTDOWN_PROGRAM, FACTORIAL_PROGRAM, runCpuProgram } from "@/lib/labs/architecture";
-import { DEFAULT_KEYS, buildRing, movedKeys, RING_NODES } from "@/lib/labs/distributed";
+import { algorithms } from "@/lib/algorithms/sorting";
+import { heuristicScale, runGraph, type GEdge, type GNode } from "@/lib/algorithms/graph";
+import { bst, list, type Item, type Tree } from "@/lib/algorithms/structures";
+import { allocate, pageReplace, release, schedule } from "@/lib/algorithms/os";
+import { assemble, boot, evaluate, programs, stepCPU } from "@/lib/algorithms/cpu";
+import { initialSys, runShell } from "@/lib/algorithms/shell";
+import { makeCluster, makeTraffic, propose, stepCluster, stepTraffic, toggleNode, tokenBucket } from "@/lib/algorithms/distributed";
+import { categorise, parseCSV, sampleCSV, summarise } from "@/lib/algorithms/finance";
+import { safeRoute } from "@/lib/algorithms/roads";
+import { rng } from "@/lib/utils";
 
-const SORT_ALGOS: SortAlgo[] = ["bubble", "insertion", "selection", "merge", "quick"];
-
-describe("sorting traces", () => {
-  const inputs = [
-    [5, 2, 9, 1, 5, 6],
-    [1, 2, 3, 4, 5],
-    [9, 8, 7, 6, 5, 4],
-    [4, 4, 2, 2, 9, 1],
-    [7],
-  ];
-
-  for (const algo of SORT_ALGOS) {
-    it(`${algo} sort ends sorted and keeps every snapshot intact`, () => {
-      for (const input of inputs) {
-        const steps = sortSteps(input, algo);
-        expect(steps.length).toBeGreaterThan(0);
-        expect(steps[0].array).toEqual(input);
-        const last = steps[steps.length - 1];
-        expect(last.array).toEqual([...input].sort((a, b) => a - b));
-        expect(last.sorted).toHaveLength(input.length);
-        const expectedCounts = new Map<number, number>();
-        for (const v of input) expectedCounts.set(v, (expectedCounts.get(v) ?? 0) + 1);
-        for (const step of steps) {
-          // In-place insertion shifts and merge writes temporarily overwrite a
-          // slot with a duplicate value, but the length is always preserved
-          // and the final step is checked to hold the exact same multiset.
-          expect(step.array).toHaveLength(input.length);
-        }
-        const finalCounts = new Map<number, number>();
-        for (const v of steps[steps.length - 1].array) finalCounts.set(v, (finalCounts.get(v) ?? 0) + 1);
-        expect(finalCounts).toEqual(expectedCounts);
-      }
-    });
-  }
-});
-
-describe("binary search", () => {
-  const array = [1, 3, 5, 7, 9, 11, 13];
-
-  it("finds an existing target with a shrinking window", () => {
-    const result = binarySearchSteps(array, 11);
-    expect(result.found).toBe(true);
-    expect(result.index).toBe(5);
-    expect(result.steps[result.steps.length - 1].found).toBe(true);
-    expect(result.steps.length).toBeLessThanOrEqual(4);
-  });
-
-  it("reports a missing target after emptying the window", () => {
-    const result = binarySearchSteps(array, 8);
-    expect(result.found).toBe(false);
-    expect(result.index).toBe(-1);
-    expect(result.steps[result.steps.length - 1].mid).toBe(-1);
-  });
-});
-
-describe("page replacement (classic 20-reference string, 3 frames)", () => {
-  it("matches textbook fault counts", () => {
-    expect(pageReplacement(3, CLASSIC_REFS, "fifo").faults).toBe(15);
-    expect(pageReplacement(3, CLASSIC_REFS, "lru").faults).toBe(12);
-    expect(pageReplacement(3, CLASSIC_REFS, "optimal").faults).toBe(9);
-  });
-
-  it("records one step per reference and never exceeds the frame count", () => {
-    for (const algo of ["fifo", "lru", "optimal"] as const) {
-      const result = pageReplacement(3, CLASSIC_REFS, algo);
-      expect(result.steps).toHaveLength(CLASSIC_REFS.length);
-      expect(result.steps.reduce((n, s) => n + (s.fault ? 1 : 0), 0)).toBe(result.faults);
-      for (const step of result.steps) {
-        expect(step.frames).toHaveLength(3);
-        expect(step.frames.filter((f) => f !== null).length).toBeLessThanOrEqual(3);
-        expect(step.frames).toContain(step.page);
-      }
+const r = rng(1), rand = (n: number) => Array.from({ length: n }, () => Math.floor(r() * 50));
+describe("sorting", () => {
+  for (const a of algorithms.filter((x) => x.id !== "binary")) it(`${a.name} sorts, keeps every value and only names real pseudocode lines`, () => {
+    for (const input of [[2, 1], [5, 5, 5], [1, 2, 3, 4], [9, 8, 7, 6, 5], ...Array.from({ length: 25 }, (_, i) => rand(2 + i))]) {
+      const copy = [...input], s = a.run(input); expect(input).toEqual(copy); expect(s.at(-1)!.arr).toEqual([...input].sort((x, y) => x - y)); expect(s.at(-1)!.sorted.length).toBe(input.length); expect(s.every((x) => x.line < a.code.length)).toBe(true);
     }
   });
+  it("binary search finds present values and reports missing ones", () => { const b = algorithms.find((x) => x.id === "binary")!; expect(b.run([5, 1, 9, 3], 9).at(-1)!.note).toMatch(/Found 9/); expect(b.run([5, 1, 9, 3], 4).at(-1)!.note).toMatch(/not in/); });
 });
-
-describe("graph algorithms", () => {
-  it("BFS finds a shortest-hop A→H path", () => {
-    const result = runGraph(SAMPLE_GRAPH, "A", "H", "bfs");
-    expect(result.path[0]).toBe("A");
-    expect(result.path[result.path.length - 1]).toBe("H");
-    expect(result.path).toEqual(["A", "B", "F", "H"]);
-    expect(result.cost).toBe(3);
-  });
-
-  it("Dijkstra and A* agree on the optimal weighted cost", () => {
-    for (const algo of ["dijkstra", "astar"] as GraphAlgo[]) {
-      const result = runGraph(SAMPLE_GRAPH, "A", "H", algo);
-      expect(result.path[0]).toBe("A");
-      expect(result.path[result.path.length - 1]).toBe("H");
-      // A→C→E→G→H = 2 + 6 + 3 + 3 = 14
-      expect(result.cost).toBe(14);
-      expect(result.path).toEqual(["A", "C", "E", "G", "H"]);
-    }
-  });
-
-  it("DFS explores toward the goal and returns a valid path", () => {
-    const result = runGraph(SAMPLE_GRAPH, "A", "H", "dfs");
-    expect(result.visitedOrder[0]).toBe("A");
-    expect(new Set(result.visitedOrder).size).toBe(result.visitedOrder.length);
-    expect(result.visitedOrder.length).toBeLessThanOrEqual(SAMPLE_GRAPH.nodes.length);
-    expect(result.path[0]).toBe("A");
-    expect(result.path[result.path.length - 1]).toBe("H");
-    // Every consecutive pair on the returned path must be a real edge.
-    for (let i = 0; i < result.path.length - 1; i++) {
-      const edge = SAMPLE_GRAPH.edges.find(
-        (e) =>
-          (e.from === result.path[i] && e.to === result.path[i + 1]) ||
-          (e.to === result.path[i] && e.from === result.path[i + 1]),
-      );
-      expect(edge, `edge ${result.path[i]}–${result.path[i + 1]}`).toBeDefined();
-    }
-    // A plain DFS goal search is not expected to visit every node when the goal is found early.
-    const complete = runGraph(SAMPLE_GRAPH, "A", "H", "dfs");
-    expect(complete.path.length).toBeGreaterThan(1);
-  });
-
-  it("returns no path for disconnected targets", () => {
-    const graph = { nodes: SAMPLE_GRAPH.nodes, edges: SAMPLE_GRAPH.edges.filter((e) => !e.from.includes("H") && e.to !== "H") };
-    const result = runGraph(graph, "A", "H", "dijkstra");
-    expect(result.path).toEqual([]);
-    expect(result.cost).toBeNull();
-  });
+describe("graphs", () => {
+  const nodes: GNode[] = [["A", 0, 0], ["B", 10, 0], ["C", 0, 10], ["D", 10, 10], ["E", 50, 50]].map(([id, x, y]) => ({ id: String(id), x: +x, y: +y })), edges: GEdge[] = [{ a: "A", b: "B", w: 1 }, { a: "B", b: "D", w: 1 }, { a: "A", b: "C", w: 5 }, { a: "C", b: "D", w: 1 }, { a: "A", b: "D", w: 9 }];
+  it("BFS uses fewest edges, Dijkstra and A* the least cost", () => { expect(runGraph("bfs", nodes, edges, "A", "D").at(-1)!.path).toEqual(["A", "D"]); for (const k of ["dijkstra", "astar"] as const) { const s = runGraph(k, nodes, edges, "A", "D").at(-1)!; expect(s.path).toEqual(["A", "B", "D"]); expect(s.dist.D).toBe(2); } });
+  it("DFS returns a connected path", () => { const p = runGraph("dfs", nodes, edges, "A", "D").at(-1)!.path; p.slice(1).forEach((n, i) => expect(edges.some((e) => [e.a, e.b].includes(n) && [e.a, e.b].includes(p[i]))).toBe(true)); });
+  it("reports an unreachable goal", () => { for (const k of ["bfs", "dfs", "dijkstra", "astar"] as const) expect(runGraph(k, nodes, edges, "A", "E").at(-1)!.path).toEqual([]); });
+  it("A* equals Dijkstra on random graphs", () => { for (let t = 0; t < 60; t++) { const n = Array.from({ length: 9 }, (_, i) => ({ id: `${i}`, x: r() * 100, y: r() * 100 })), e: GEdge[] = []; for (let i = 0; i < 9; i++) for (let j = i + 1; j < 9; j++) if (r() < 0.4) e.push({ a: `${i}`, b: `${j}`, w: 1 + Math.floor(r() * 20) }); expect(heuristicScale(n, e)).toBeGreaterThanOrEqual(0); expect(runGraph("astar", n, e, "0", "8").at(-1)!.dist["8"]).toBe(runGraph("dijkstra", n, e, "0", "8").at(-1)!.dist["8"]); } });
 });
-
-describe("CPU scheduling", () => {
-  const algos: SchedAlgo[] = ["fcfs", "sjf", "priority", "rr"];
-
-  for (const algo of algos) {
-    it(`${algo} schedules every process completely without overlap`, () => {
-      const result = schedule(SAMPLE_PROCESSES, algo, 2);
-      expect(Object.keys(result.completion)).toHaveLength(SAMPLE_PROCESSES.length);
-      for (const p of SAMPLE_PROCESSES) {
-        const processed = result.segments.filter((s) => s.id === p.id).reduce((sum, s) => sum + (s.end - s.start), 0);
-        expect(processed).toBe(p.burst);
-        expect(result.completion[p.id]).toBeGreaterThanOrEqual(p.arrival + p.burst);
-        expect(result.waiting[p.id]).toBeGreaterThanOrEqual(0);
-        expect(result.turnaround[p.id]).toBe(result.completion[p.id] - p.arrival);
-      }
-      const sorted = [...result.segments].sort((a, b) => a.start - b.start);
-      for (let i = 1; i < sorted.length; i++) {
-        expect(sorted[i].start).toBeGreaterThanOrEqual(sorted[i - 1].end);
-      }
-      expect(result.segments[0].start).toBe(0);
-      expect(result.totalTime).toBe(18);
-    });
-  }
-
-  it("matches hand-computed averages", () => {
-    expect(schedule(SAMPLE_PROCESSES, "fcfs").avgWaiting).toBeCloseTo(5.75, 5);
-    expect(schedule(SAMPLE_PROCESSES, "sjf").avgWaiting).toBeCloseTo(4, 5);
-    expect(schedule(SAMPLE_PROCESSES, "priority").avgWaiting).toBeCloseTo(4.25, 5);
-    const rr = schedule(SAMPLE_PROCESSES, "rr", 2);
-    expect(rr.avgWaiting).toBeCloseTo(7.25, 5);
-    expect(rr.segments.slice(0, 4).map((s) => `${s.name}:${s.start}-${s.end}`)).toEqual(["P1:0-2", "P2:2-4", "P3:4-6", "P1:6-8"]);
-  });
-
-  it("handles an idle gap before the first arrival", () => {
-    const result = schedule([{ id: "x", name: "X", arrival: 6, burst: 3, priority: 1 }], "fcfs");
-    expect(result.segments[0].start).toBe(6);
-    expect(result.completion.x).toBe(9);
-    expect(result.waiting.x).toBe(0);
-  });
+describe("structures", () => {
+  it("tree keeps order through random inserts and deletes", () => { let t: Tree | null = null; const set = new Set<number>(); for (let i = 0; i < 300; i++) { const v = Math.floor(r() * 40); if (r() < 0.6) { t = bst.insert(t, v).state; set.add(v); } else { t = bst.remove(t, v).state; set.delete(v); } expect(bst.layout(t).map((n) => n.v)).toEqual([...set].sort((a, b) => a - b)); } });
+  it("list operations", () => { let s: Item[] = []; s = list.push(s, 1).state; s = list.push(s, 3).state; s = list.insertAt(s, 2, 1, true).state; expect(s.map((x) => x.v)).toEqual([1, 2, 3]); expect(list.dequeue(s).state.map((x) => x.v)).toEqual([2, 3]); expect(list.pop(s).state.map((x) => x.v)).toEqual([1, 2]); expect(list.pop([]).ok).toBe(false); expect(list.remove(s, 9, false).ok).toBe(false); });
 });
-
-describe("tiny CPU simulator", () => {
-  it("computes 5! with LDI/MUL/DEC/JNZ", () => {
-    const trace = runCpuProgram(FACTORIAL_PROGRAM);
-    const last = trace[trace.length - 1];
-    expect(last.halted).toBe(true);
-    expect(last.output).toEqual([120]);
-    expect(last.registers.A).toBe(0);
-    expect(trace.length).toBeGreaterThan(10);
-  });
-
-  it("runs a simple countdown", () => {
-    const trace = runCpuProgram(COUNTDOWN_PROGRAM);
-    expect(trace[trace.length - 1].output).toEqual([3, 2, 1, 0]);
-  });
-
-  it("rejects unknown opcodes", () => {
-    expect(() => runCpuProgram(["FLY A, 1"])).toThrow(/Unknown instruction/);
-  });
+describe("operating system", () => {
+  const p = [{ id: "P1", arrival: 0, burst: 5, priority: 2 }, { id: "P2", arrival: 1, burst: 3, priority: 1 }, { id: "P3", arrival: 2, burst: 1, priority: 3 }];
+  it("matches worked scheduling examples", () => { expect(schedule("fcfs", p).rows.map((x) => x.waiting)).toEqual([0, 4, 6]); expect(schedule("sjf", p).rows.map((x) => x.waiting)).toEqual([0, 5, 3]); expect(schedule("priority", p).rows.map((x) => x.finish)).toEqual([5, 8, 9]); expect(schedule("rr", p, 2).gantt.map((g) => g.id)).toEqual(["P1", "P2", "P3", "P1", "P2", "P1"]); });
+  it("shows idle time", () => { for (const a of ["fcfs", "rr"] as const) expect(schedule(a, [{ id: "P1", arrival: 3, burst: 2, priority: 0 }]).gantt[0]).toEqual({ id: null, from: 0, to: 3 }); });
+  it("matches the textbook page fault counts", () => { const ref = [7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2, 1, 2, 0, 1, 7, 0, 1]; expect(pageReplace("fifo", ref, 3).faults).toBe(15); expect(pageReplace("lru", ref, 3).faults).toBe(12); expect(pageReplace("optimal", ref, 3).faults).toBe(9); });
+  it("allocates by policy and joins free blocks", () => { const b = [{ from: 0, size: 50, owner: null }, { from: 50, size: 10, owner: "X" }, { from: 60, size: 20, owner: null }, { from: 80, size: 5, owner: "Y" }, { from: 85, size: 90, owner: null }]; const at = (f: "first" | "best" | "worst") => allocate(b, "J", 15, f)!.find((x) => x.owner === "J")!.from; expect([at("first"), at("best"), at("worst")]).toEqual([0, 60, 85]); expect(allocate(b, "J", 100, "first")).toBeNull(); expect(release(b, "X")[0].size).toBe(80); });
+  it("shell stays inside its own data", () => { let s = initialSys(); const run = (l: string) => { const o = runShell(s, l); s = o.sys; return o.out; }; run("mkdir a"); run("cd a"); run('echo "hello there" > n.txt'); expect(run("cat n.txt")).toBe("hello there"); expect(run("rm -r ../a")).toMatch(/in use/); run("cd .."); expect(run("rm a")).toMatch(/-r/); run("rm -r a"); expect(run("ls a")).toMatch(/not found/); expect(run("mkdir __proto__")).toMatch(/cannot/); expect(run("cat constructor")).toMatch(/not found/); expect(run("kill 1")).toMatch(/init/); expect(run("sudo x")).toMatch(/not found/); });
 });
-
-describe("consistent hashing ring", () => {
-  it("assigns every key and balances across nodes", () => {
-    const ring = buildRing(RING_NODES.slice(0, 4));
-    expect(ring.ring).toHaveLength(4 * 8);
-    expect(Object.keys(ring.assignment)).toHaveLength(DEFAULT_KEYS.length);
-    const total = Object.values(ring.counts).reduce((a, b) => a + b, 0);
-    expect(total).toBe(DEFAULT_KEYS.length);
-    for (const [key, node] of Object.entries(ring.assignment)) expect(key).toContain("key-");
-    expect(Object.values(ring.assignment).every((n) => RING_NODES.slice(0, 4).includes(n))).toBe(true);
-  });
-
-  it("moves only a minority of keys when a node is added", () => {
-    const before = buildRing(RING_NODES.slice(0, 4));
-    const after = buildRing(RING_NODES.slice(0, 5));
-    const moved = movedKeys(before, after);
-    expect(moved.length).toBeGreaterThan(0);
-    expect(moved.length).toBeLessThan(DEFAULT_KEYS.length / 2);
-    for (const m of moved) expect(m.to).toBe("node-5");
-  });
-
-  it("is deterministic", () => {
-    expect(buildRing(RING_NODES.slice(0, 3)).assignment).toEqual(buildRing(RING_NODES.slice(0, 3)).assignment);
-  });
+describe("processor", () => {
+  const go = (k: string) => { const a = assemble(programs[k].src); expect(a.error).toBeUndefined(); let c = boot(programs[k].mem); for (let i = 0; i < 2000 && c.phase !== "halted"; i++) c = stepCPU(c, a.program); expect(c.phase).toBe("halted"); return c; };
+  it("runs the sample programs", () => { expect(go("sum").mem[20]).toBe(15); expect(go("mul").mem[2]).toBe(42); const c = go("scan"); expect(c.hits).toBeGreaterThan(0); expect(c.misses).toBeGreaterThan(3); });
+  it("explains mistakes", () => { expect(assemble("FLY R1 2").error).toMatch(/not an instruction/); expect(assemble("MOV R9 2").error).toMatch(/not a register/); expect(assemble("ADD R1").error).toMatch(/takes 2/); });
+  it("detects a loop that never settles", () => { expect(evaluate([{ id: "n", type: "NOT", x: 0, y: 0 }], [{ from: "n", to: "n", pin: 0 }]).stable).toBe(false); });
+});
+describe("distributed systems", () => {
+  const run = (c: ReturnType<typeof makeCluster>, n: number) => { for (let i = 0; i < n; i++) { c = stepCluster(c); const L = c.nodes.filter((x) => x.role === "leader"); expect(new Set(L.map((x) => x.term)).size).toBe(L.length); } return c; };
+  it("elects one leader, commits by majority, survives a leader failure", () => { for (let seed = 1; seed < 25; seed++) { let c = run(makeCluster(5, seed), 900); const l = c.nodes.find((x) => x.role === "leader")!; expect(l).toBeTruthy(); c = run(propose(c, "x"), 100); expect(c.nodes.find((x) => x.role === "leader")!.commit).toBe(1); c = run(toggleNode(c, l.id), 1200); const m = c.nodes.find((x) => x.up && x.role === "leader")!; expect(m.id).not.toBe(l.id); expect(m.log).toHaveLength(1); } });
+  it("cannot commit without a majority", () => { let c = run(makeCluster(5, 3), 900); const l = c.nodes.find((x) => x.role === "leader")!; c.nodes.filter((x) => x.id !== l.id).slice(0, 3).forEach((x) => { c = toggleNode(c, x.id); }); c = run(propose(c, "x"), 400); expect(c.nodes[l.id].commit).toBe(0); });
+  it("token bucket allows a burst then limits", () => { const t = tokenBucket(3, 1); expect([0, 0, 0, 0].map(t)).toEqual([true, true, true, false]); expect(t(1000)).toBe(true); });
+  it("traffic drains, caches and fails when all servers are down", () => { const base = { rate: 5, servers: [{ up: true }, { up: true }, { up: true }], policy: "least-busy" as const, cache: true, limit: false, service: 0.3, keys: 5 }; let s = makeTraffic(); for (let i = 0; i < 1200; i++) s = stepTraffic(s, base, 1 / 60); expect(s.stats.served).toBeGreaterThan(80); expect(s.stats.hits).toBeGreaterThan(10); expect(s.stats.failed).toBe(0); s = makeTraffic(); for (let i = 0; i < 300; i++) s = stepTraffic(s, { ...base, cache: false, servers: base.servers.map(() => ({ up: false })) }, 1 / 60); expect(s.stats.served).toBe(0); expect(s.stats.failed).toBeGreaterThan(10); });
+});
+describe("project demos", () => {
+  it("reads messy CSV", () => { const c = parseCSV('date,description,amount\n2026-01-02,"Cafe, downtown",-120\n03/02/2026,Salary,"₹1,500"\nbad line\n'); expect(c.rows.map((x) => [x.date, x.amount])).toEqual([["2026-01-02", -120], ["2026-02-03", 1500]]); expect(c.rows[0].description).toBe("Cafe, downtown"); expect(c.skipped).toBe(1); });
+  it("totals agree with the rows", () => { const { rows } = parseCSV(sampleCSV), s = summarise(rows); expect(rows).toHaveLength(21); expect(s.income).toBe(27000); expect(s.categories.reduce((a, c) => a + c[1], 0)).toBe(s.spent); expect(s.unusual.map((x) => x.description)).toContain("Course certificate"); expect(categorise("Bus pass", -1)).toBe("Transport"); });
+  it("the careful route is never riskier and never shorter", () => { for (let i = 0; i < 40; i++) { const reps = Array.from({ length: 8 }, (_, id) => ({ id, x: r() * 800, y: r() * 480, type: "Flooding" as const, severity: 1 + Math.floor(r() * 3), days: r() * 30 })), a = safeRoute("n00", "n19", reps, 0), b = safeRoute("n00", "n19", reps, 1); expect(b.risk).toBeLessThanOrEqual(a.risk + 1e-9); expect(b.length).toBeGreaterThanOrEqual(a.length); } });
 });

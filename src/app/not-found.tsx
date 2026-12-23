@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function NotFound() { return <main id="main" className="solid relative grid min-h-dvh place-content-center px-6"><h1 className="hero-type text-[clamp(3rem,10vw,9rem)]">Off the map.</h1><p className="mt-6 text-lg">There is no page at this address.</p><div className="mt-8 flex flex-wrap gap-3"><Link className="btn btn-solid" href="/">Go home</Link><Link className="btn" href="/projects">See the projects</Link></div></main>; }

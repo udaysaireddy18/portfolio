@@ -1,0 +1,16 @@
+import type { Demo } from "../demo"; import { createShader } from "../fullscreen"; import { noiseGLSL } from "../noise";
+const frag = `${noiseGLSL}
+uniform float height,rough,sun,water,travel; uniform vec2 look;
+float map(vec2 p,int o){ float n=fbm(p*0.22,o,rough); n=0.5+0.5*n; return pow(n,2.2)*height*2.6; }
+vec3 sky(vec3 d,vec3 s){ float k=max(0.0,dot(d,s)); return mix(vec3(0.42,0.46,0.54),vec3(0.07,0.09,0.15),pow(max(0.0,d.y),0.5))*(0.35+0.65*smoothstep(-0.1,0.5,s.y))+vec3(1.0,0.72,0.45)*(pow(k,220.0)*1.4+pow(k,6.0)*0.22); }
+void main(){ vec2 q=(gl_FragCoord.xy-0.5*uRes)/uRes.y; float a=radians(sun); vec3 s=normalize(vec3(0.75,sin(a),0.55*cos(a)+0.25));
+  vec3 ro=vec3(1.3,0.0,travel); ro.y=max(map(ro.xz,4),water)+0.75; float cy=cos(look.x),sy=sin(look.x),cp=cos(look.y-0.12),sp=sin(look.y-0.12); vec3 rd=normalize(vec3(q,1.25)); rd.yz=mat2(cp,-sp,sp,cp)*rd.yz; rd.xz=mat2(cy,-sy,sy,cy)*rd.xz;
+  float t=0.05,h=0.0; bool hit=false; for(int i=0;i<150;i++){ vec3 p=ro+rd*t; h=p.y-max(map(p.xz,5),water); if(h<0.0015*t){hit=true;break;} t+=h*0.42; if(t>34.0)break; }
+  vec3 c=sky(rd,s); if(hit){ vec3 p=ro+rd*t; float e=0.004+0.0016*t; bool wet=p.y<=water+0.004; vec3 n=wet?normalize(vec3(perlin(p.xz*9.0+uTime*0.6)*0.05,1.0,perlin(p.xz*8.0-uTime*0.5)*0.05)):normalize(vec3(map(p.xz-vec2(e,0),7)-map(p.xz+vec2(e,0),7),2.0*e,map(p.xz-vec2(0,e),7)-map(p.xz+vec2(0,e),7)));
+    float sh=1.0,k=0.05; for(int i=0;i<18;i++){ vec3 r=p+s*k; float d=r.y-map(r.xz,4); sh=min(sh,9.0*d/k); if(d<0.0)break; k+=max(0.05,d*0.6); } sh=clamp(sh,0.0,1.0);
+    vec3 m=mix(vec3(0.17,0.175,0.19),vec3(0.86,0.89,0.95),smoothstep(0.62,0.82,n.y)*smoothstep(0.55,1.2,p.y/max(0.2,height))); vec3 col=m*(vec3(1.35,1.1,0.85)*max(0.0,dot(n,s))*sh+vec3(0.16,0.2,0.3)*(0.5+0.5*n.y));
+    if(wet){ vec3 r=reflect(rd,n); float f=0.05+0.95*pow(1.0-max(0.0,-dot(rd,n)),5.0); col=mix(vec3(0.015,0.03,0.05),sky(r,s),f)+vec3(1.0,0.8,0.55)*pow(max(0.0,dot(r,s)),200.0)*sh*2.0; } c=mix(col,sky(normalize(vec3(rd.x,0.02,rd.z)),s),1.0-exp(-pow(t*0.05,2.0))); }
+  outColor=vec4(pow(c/(1.0+c*0.35),vec3(1.0/2.2)),1.0); }`;
+export default { params: [{ id: "height", name: "Height", min: 0.2, max: 2, step: 0.05, value: 1.05 }, { id: "rough", name: "Roughness", min: 0.3, max: 0.62, step: 0.01, value: 0.47 }, { id: "sun", name: "Sun height", min: 2, max: 75, value: 18 }, { id: "water", name: "Water level", min: 0, max: 1, step: 0.02, value: 0.34 }, { id: "speed", name: "Flying speed", min: 0, max: 3, step: 0.1, value: 0.6 }], maxDpr: 1,
+  hint: "Drag to look around.", idea: "There is no model of these mountains. Every height comes from layered noise at that place, and light rays are walked forward until they dip below it. The same place always gives the same mountain.", formula: "height(x, z) = noise(x, z)^2.2",
+  create(c) { const s = createShader(c, frag); let z = 3, yaw = 0.25, pitch = 0; return { frame(dt, t, v) { z += dt * v.speed; s.draw({ ...v, travel: z, look: [yaw, pitch] }, t); }, drag(_x, _y, dx, dy) { yaw -= (dx / c.width) * 2.4; pitch = Math.max(-0.7, Math.min(0.7, pitch + (dy / c.height) * 1.6)); }, key(k) { if (k === "ArrowLeft") yaw -= 0.1; else if (k === "ArrowRight") yaw += 0.1; else return false; return true; }, reset() { z = 3; yaw = 0.25; pitch = 0; }, dispose: s.dispose }; } } satisfies Demo;

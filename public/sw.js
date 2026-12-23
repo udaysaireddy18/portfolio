@@ -1,89 +1,12 @@
-// Cache-first for static assets, network-first for pages with an offline fallback.
-// Only same-origin GET requests are handled. API routes and /admin are never cached.
-const STATIC_CACHE = "fifth-dim-static-v1";
-const PAGE_CACHE = "fifth-dim-pages-v1";
-const OFFLINE_URL = "/offline";
-const PRECACHE = [OFFLINE_URL, "/icon-192.png", "/icon-512.png", "/icon.svg"];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(STATIC_CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
-      .catch(() => undefined)
-      .then(() => self.skipWaiting()),
-  );
-});
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((key) => key !== STATIC_CACHE && key !== PAGE_CACHE)
-            .map((key) => caches.delete(key)),
-        ),
-      )
-      .then(() => self.clients.claim()),
-  );
-});
-
-self.addEventListener("fetch", (event) => {
-  const request = event.request;
-  if (request.method !== "GET") return;
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin")) return;
-
-  if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(PAGE_CACHE).then((cache) => {
-              cache.put(request, copy).catch(() => undefined);
-              // Keep the page cache bounded.
-              cache.keys().then((keys) => {
-                if (keys.length > 24) cache.delete(keys[0]);
-              });
-            });
-          }
-          return response;
-        })
-        .catch(async () => {
-          const cached = await caches.match(request);
-          if (cached) return cached;
-          const offline = await caches.match(OFFLINE_URL);
-          if (offline) return offline;
-          return new Response(
-            "<!doctype html><title>Offline</title><body style='background:#050505;color:#f5f5f7;font-family:system-ui;padding:48px'><h1>You are offline</h1><p>Reconnect to explore THE FIFTH DIMENSION.</p></body>",
-            { headers: { "Content-Type": "text/html; charset=utf-8" } },
-          );
-        }),
-    );
-    return;
-  }
-
-  const isStaticAsset =
-    url.pathname.startsWith("/_next/static/") ||
-    url.pathname.startsWith("/photography/") ||
-    /\.(?:png|jpg|jpeg|webp|avif|svg|ico|woff2?|css|js)$/i.test(url.pathname);
-
-  if (isStaticAsset) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request).then((response) => {
-          if (response && response.ok && response.type === "basic") {
-            const copy = response.clone();
-            caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy).catch(() => undefined));
-          }
-          return response;
-        });
-      }),
-    );
-  }
+// Keeps the essential pages readable offline. Admin, API calls and anything that is not a GET are never touched.
+const V = "fifth-v1", PAGES = "pages-" + V, FILES = "files-" + V, MAX = 160, ESSENTIAL = ["/professional", "/", "/identity", "/projects", "/labs", "/terminal", "/offline.html"];
+self.addEventListener("install", (e) => { e.waitUntil(caches.open(PAGES).then((c) => Promise.allSettled(ESSENTIAL.map((u) => c.add(new Request(u, { cache: "reload" }))))).then(() => self.skipWaiting())); });
+self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => !n.endsWith(V)).map((n) => caches.delete(n)))).then(() => self.clients.claim())); });
+async function trim(n) { const c = await caches.open(n), k = await c.keys(); for (const r of k.slice(0, Math.max(0, k.length - MAX))) await c.delete(r); }
+self.addEventListener("fetch", (e) => {
+  const r = e.request, u = new URL(r.url); if (r.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith("/admin") || u.pathname.startsWith("/api/") || r.headers.has("range")) return;
+  // Hashed build files and self-hosted models never change, so the saved copy is used first.
+  if (/^\/(_next\/static|mediapipe|vendor|icons|certificates|photography)\//.test(u.pathname)) { e.respondWith(caches.open(FILES).then(async (c) => { const hit = await c.match(r); if (hit) return hit; const res = await fetch(r); if (res.ok && Number(res.headers.get("content-length") ?? 0) < 4e6) { void c.put(r, res.clone()).then(() => trim(FILES)); } return res; })); return; }
+  if (r.mode === "navigate") { e.respondWith(fetch(r).then((res) => { if (res.ok && !res.redirected) { const copy = res.clone(); void caches.open(PAGES).then((c) => c.put(u.pathname, copy)).then(() => trim(PAGES)); } return res; }).catch(async () => (await caches.match(u.pathname)) ?? (await caches.match("/offline.html")) ?? Response.error())); return; }
+  // Client-side navigation data: when it fails, Next falls back to a full page load, which the rule above serves.
 });

@@ -1,145 +1,23 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildKnowledgeBase } from "@/lib/ai/knowledge";
-import { retrieveLexical, tokenize } from "@/lib/ai/retrieve";
-import { buildLocalAnswer } from "@/lib/ai/local-answer";
-import { resolveProvider } from "@/lib/ai/provider";
-import { checkRateLimit } from "@/lib/ai/rate-limit";
-import { projects, samplePhotos, photos } from "@/config/portfolio";
-
-describe("knowledge base and retrieval", () => {
-  const docs = buildKnowledgeBase();
-
-  it("contains docs for profile, education, skills and every project", () => {
-    expect(docs.some((d) => d.id === "profile")).toBe(true);
-    expect(docs.some((d) => d.id === "education-diploma-cse")).toBe(true);
-    expect(docs.some((d) => d.id === "education-btech-cse")).toBe(true);
-    for (const p of projects) expect(docs.some((d) => d.id === `project-${p.slug}`)).toBe(true);
-    expect(docs.every((d) => d.text.length > 20 && d.href.startsWith("/"))).toBe(true);
-  });
-
-  it("retrieves the internship and restored credentials", () => {
-    expect(retrieveLexical("TECNINIT internship")[0].text).toContain("Hyderabad");
-    const record = retrieveLexical("Vanderbilt certification")[0];
-    expect(record.text).toContain("Advanced Prompt Engineering");
-    expect(record.text).toContain("Agile Software Engineering");
-    expect(record.text).toContain("Database Management Systems");
-    expect(record.text).toContain("Google Cloud");
-  });
-
-  it("finds the right project for ShareX questions and ranks featured ShareX for 'best project'", () => {
-    const sharex = retrieveLexical("Explain ShareX.");
-    expect(sharex[0].id).toBe("project-sharex");
-    const best = retrieveLexical("Show me his best project.");
-    expect(best[0].id).toBe("project-sharex");
-  });
-
-  it("retrieves skills, education and profile documents", () => {
-    expect(retrieveLexical("What programming languages does he know?")[0].kind).toBe("skill");
-    expect(retrieveLexical("Where did he study B.Tech?")[0].href).toContain("#education");
-    const who = retrieveLexical("Who is Uday?");
-    expect(who.some((d) => d.id === "profile")).toBe(true);
-  });
-
-  it("supports common Telugu and Hindi question words via query hints", () => {
-    const te = retrieveLexical("ఉదయ్ ఎవరు?");
-    expect(te.some((d) => d.id === "profile")).toBe(true);
-    const hi = retrieveLexical("उदय कौन है?");
-    expect(hi.some((d) => d.id === "profile")).toBe(true);
-    const teSkills = retrieveLexical("ఉదయ్‌కు ఏ ప్రోగ్రామింగ్ భాషలు తెలుసు?");
-    expect(teSkills.length).toBeGreaterThan(0);
-  });
-
-  it("returns nothing for unrelated gibberish instead of guessing", () => {
-    expect(retrieveLexical("zzzqxv flurbledunk")).toEqual([]);
-  });
-
-  it("tokenizer drops stopwords and stems plurals", () => {
-    const tokens = tokenize("What are the programming languages?");
-    expect(tokens).not.toContain("the");
-    expect(tokens).not.toContain("what");
-    expect(tokens).toContain("language");
-  });
+import { describe, expect, it } from "vitest";
+import { forward, predictions, reference, tokenize } from "@/lib/algorithms/ai/transformer";
+import { Net, dataset, type Act } from "@/lib/algorithms/ai/nn";
+import { kmeans, knn, linear, logistic, tree, treeAt } from "@/lib/algorithms/ai/ml";
+import { gesture, type LM } from "@/lib/algorithms/ai/hand";
+import { buildKnowledge } from "@/lib/ai/knowledge"; import { search } from "@/lib/ai/search"; import { localReply } from "@/lib/ai/local"; import { assess } from "@/lib/ai/recruiter";
+import { content } from "@/config/content"; import { rng } from "@/lib/utils";
+describe("transformer", () => { it("matches PyTorch's output for the same input", () => { const p = predictions(forward(tokenize(reference.text).ids).logits); reference.top.forEach(([w, v], i) => { expect(p[i].word).toBe(w); expect(Math.abs(p[i].p - v)).toBeLessThan(0.01); }); }); it("attention rows sum to one and never look ahead", () => forward(tokenize("the quiet database stores").ids).attention.forEach((h) => h.forEach((row, i) => { expect(row.reduce((a, b) => a + b, 0)).toBeCloseTo(1); expect(row.slice(i + 1).every((x) => x === 0)).toBe(true); }))); it("names unknown words", () => expect(tokenize("the pizza").unknown).toEqual(["pizza"])); });
+describe("neural network", () => {
+  it("backpropagation agrees with numerical gradients", () => { for (const act of ["tanh", "sigmoid", "relu"] as Act[]) { const n = new Net([2, 4, 3, 1], act, 5), p = { x: 0.3, y: -0.7, c: 1 as const }, [gw, gb] = n.zeros(); n.forward([p.x, p.y]); n.backward(1, gw, gb); const e = 1e-5; n.w.forEach((l, a) => l.forEach((r, i) => r.forEach((v, j) => { r[j] = v + e; const u = n.loss([p]).loss; r[j] = v - e; const d = n.loss([p]).loss; r[j] = v; expect((u - d) / (2 * e)).toBeCloseTo(gw[a][i][j], 4); }))); } });
+  it("learns exclusive or", () => { const d = dataset("Exclusive or", 160, 0, 2), n = new Net([2, 6, 1], "tanh", 3), r = rng(1); for (let i = 0; i < 300; i++) n.epoch(d, 0.3, 0, 10, r); expect(n.loss(d).acc).toBeGreaterThan(0.95); });
 });
-
-describe("local fallback answers", () => {
-  it("labels itself and answers only from fetched docs", () => {
-    const docs = retrieveLexical("Explain ShareX.");
-    const answer = buildLocalAnswer("Explain ShareX.", docs, "en");
-    expect(answer).toContain("ShareX");
-    expect(answer).toContain("In Development");
-  });
-
-  it("admits when no approved context exists", () => {
-    const answer = buildLocalAnswer("zzzqxv flurbledunk", [], "en");
-    expect(answer).toContain("UDAY.AI");
-    expect(answer).toContain("won't guess");
-  });
-
-  it("gives an overview for profile questions in all three locales", () => {
-    const profileDocs = retrieveLexical("Who is Uday?");
-    for (const locale of ["en", "te", "hi"] as const) {
-      const answer = buildLocalAnswer("Who is Uday?", profileDocs, locale);
-      expect(answer.length).toBeGreaterThan(80);
-      expect(answer).toContain("B.Tech");
-      if (locale === "en") {
-        expect(answer).toContain("Aditya University");
-        expect(answer).toContain("Uday Sai Reddy");
-      }
-    }
-  });
-
-  it("never claims to be Uday or a human", () => {
-    const docs = retrieveLexical("Who is Uday?");
-    expect(buildLocalAnswer("Who is Uday?", docs, "en")).toContain("UDAY.AI");
-  });
+describe("machine learning", () => { it("fits a known line", () => { const f = linear([0, 1, 2, 3].map((x) => ({ x, y: 2 * x + 1, c: 0 })))!; expect(f.m).toBeCloseTo(2); expect(f.b).toBeCloseTo(1); expect(f.r2).toBeCloseTo(1); }); it("classifiers separate two groups", () => { const p = [[-1, -1, 0], [-0.8, -0.9, 0], [-0.9, -0.6, 0], [1, 1, 1], [0.8, 0.7, 1], [0.9, 0.6, 1]].map(([x, y, c]) => ({ x, y, c })); const t = tree(p, 3); for (const f of [logistic(p), knn(p, 3), (x: number, y: number) => treeAt(t, x, y)]) { expect(f(0.9, 0.9)).toBeGreaterThan(0.5); expect(f(-0.9, -0.9)).toBeLessThan(0.5); } }); it("k-means never gets worse", () => { const r = rng(3), p = Array.from({ length: 60 }, () => ({ x: r(), y: r() })), s = kmeans(p, 3, p); s.slice(1).forEach((x, i) => expect(x.inertia).toBeLessThanOrEqual(s[i].inertia + 1e-9)); }); });
+it("reads hand gestures", () => { const hand = (up: boolean[], pinch = false): LM[] => { const h: LM[] = Array.from({ length: 21 }, () => ({ x: 0, y: 0, z: 0 })); h[0] = { x: 0.5, y: 1, z: 0 }; [0.38, 0.46, 0.54, 0.62].forEach((x, f) => { const b = 5 + f * 4, ys = up[f + 1] ? [0.65, 0.5, 0.4, 0.3] : [0.65, 0.55, 0.66, 0.72]; ys.forEach((y, k) => { h[b + k] = { x, y, z: 0 }; }); }); h[1] = { x: 0.42, y: 0.92, z: 0 }; h[2] = { x: 0.35, y: 0.85, z: 0 }; h[3] = up[0] ? { x: 0.28, y: 0.78, z: 0 } : { x: 0.42, y: 0.76, z: 0 }; h[4] = up[0] ? { x: 0.18, y: 0.72, z: 0 } : { x: 0.5, y: 0.74, z: 0 }; if (pinch) h[4] = { ...h[8], y: h[8].y + 0.02 }; return h; }; expect(gesture(hand([true, true, true, true, true])).name).toBe("Open palm"); expect(gesture(hand([false, false, false, false, false])).name).toBe("Fist"); expect(gesture(hand([false, true, false, false, false])).name).toBe("Point"); expect(gesture(hand([false, true, true, true, false])).count).toBe(3); expect(gesture(hand([false, true, true, false, false], true)).name).toBe("Pinch"); });
+describe("knowledge", () => { const k = buildKnowledge(content), ask = (q: string) => localReply(q, content, k);
+  it("every chunk has a unique id and a site link", () => { expect(new Set(k.map((c) => c.id)).size).toBe(k.length); expect(k.every((c) => c.href.startsWith("/"))).toBe(true); });
+  it("finds the right section", () => { expect(search(k, "how are uploaded files stored and embedded").slice(0, 3).some((h) => h.chunk.id.startsWith("p-sharex"))).toBe(true); expect(search(k, "avoid potholes")[0].chunk.title).toMatch(/SafeRoad/); });
+  it("answers facts", () => { expect(ask("Where does he study?").text).toMatch(/Aditya University/); expect(ask("What is the status of ShareX?").text).toMatch(/In Development/); expect(ask("What tables does the bank project use?").text).toMatch(/transactions/); expect(ask("how can I contact him").text).toMatch(/@gmail/); });
+  it("answers internship questions from the timeline", () => { expect(ask("Where did he do his internship?").text).toContain("TECNINIT"); });
+  it("admits what it does not know", () => { for (const q of ["What is his salary?", "Does he have work experience at Google?", "What is the capital of France?", "best pizza recipe"]) expect(ask(q).found, q).toBe(false); });
+  it("says it is an AI", () => expect(ask("are you a human?").text).toMatch(/AI/)); it("replies in Telugu and Hindi", () => { expect(ask("ఉదయ్ ప్రాజెక్టులు ఏమిటి?").text).toMatch(/[\u0C00-\u0C7F]/); expect(ask("उदय की पढ़ाई के बारे में बताओ").text).toMatch(/[\u0900-\u097F]/); });
 });
-
-describe("AI provider configuration", () => {
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
-  it("returns null (local mode) when no provider key is configured", () => {
-    vi.stubEnv("OPENAI_API_KEY", "");
-    vi.stubEnv("GEMINI_API_KEY", "");
-    expect(resolveProvider()).toBeNull();
-  });
-
-  it("prefers Gemini when GEMINI_API_KEY is set and OpenAI otherwise", () => {
-    vi.stubEnv("GEMINI_API_KEY", "test-gemini-key");
-    vi.stubEnv("OPENAI_API_KEY", "test-openai-key");
-    expect(resolveProvider()?.mode).toBe("gemini");
-    vi.stubEnv("GEMINI_API_KEY", "");
-    expect(resolveProvider()?.mode).toBe("openai");
-  });
-});
-
-describe("rate limiter", () => {
-  it("blocks after the limit and reports a retry delay", () => {
-    const key = `test-${Date.now()}-${Math.random()}`;
-    for (let i = 0; i < 3; i++) expect(checkRateLimit(key, 3, 10_000).allowed).toBe(true);
-    const blocked = checkRateLimit(key, 3, 10_000);
-    expect(blocked.allowed).toBe(false);
-    expect(blocked.retryAfterSeconds).toBeGreaterThan(0);
-  });
-});
-
-describe("content honesty guardrails", () => {
-  it("keeps real photos empty until originals are supplied and labels every fallback plate as a sample", () => {
-    expect(photos).toEqual([]);
-    expect(samplePhotos.length).toBeGreaterThan(0);
-    expect(samplePhotos.every((p) => p.isSample && p.src.startsWith("/photography/samples/"))).toBe(true);
-  });
-
-  it("has one featured project and unique slugs", () => {
-    expect(projects.filter((p) => p.featured)).toHaveLength(1);
-    expect(new Set(projects.map((p) => p.slug)).size).toBe(projects.length);
-  });
-
-  it("only lists verified GitHub or demo URLs", () => {
-    for (const p of projects) {
-      if (p.github) expect(p.github).toMatch(/^https:\/\/github\.com\/udaysaireddy18\//);
-      if (p.demo) expect(p.demo).toMatch(/^https:\/\//);
-    }
-  });
-});
+it("recruiter report separates evidence from gaps and gives no percentage", () => { const r = assess("Intern needed: JavaScript, SQL, Kubernetes and Java. 2+ years experience. Bachelor degree. Nice to have: Docker, Git", content), n = (e: { skill: string }[]) => e.map((x) => x.skill); expect(n(r.supported)).toEqual(expect.arrayContaining(["JavaScript", "SQL", "Git"])); expect(n(r.missing)).toEqual(expect.arrayContaining(["Kubernetes", "Java", "Docker"])); expect(n(r.supported)).not.toContain("Java"); expect(r.missing.find((x) => x.skill === "Docker")!.required).toBe(false); expect(r.notes).toHaveLength(3); expect(r.supported.flatMap((e) => e.projects).some((p) => p.status === "Concept")).toBe(false); expect(JSON.stringify(r)).not.toMatch(/%/); });

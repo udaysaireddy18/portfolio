@@ -1,37 +1,15 @@
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-
-# next
-/.next/
-/out/
-next-env.d.ts
-
-# production
-/build
-/dist
-
-# local env files — never commit real credentials
-.env
-.env*.local
+node_modules
+.next
+.env*
 !.env.example
-
-# vercel (intentionally ignored; this project is not auto-deployed from here)
-.vercel
-
-# testing
-/coverage
-/playwright-report
-/test-results
-/blob-report
-
-# misc
-.DS_Store
-*.pem
-*.log
-npm-debug.log*
-.vscode/*
-!.vscode/extensions.json
-.idea
+.data
+public/mediapipe
+public/vendor
+public/source
+test-results
+playwright-report
+next-env.d.ts
 *.tsbuildinfo
+
+.vercel/
+*.log

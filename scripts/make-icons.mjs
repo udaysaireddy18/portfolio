@@ -1,0 +1,3 @@
+import sharp from "sharp"; import { mkdirSync } from "node:fs"; mkdirSync("public/icons", { recursive: true });
+const svg = (k) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64"><rect width="64" height="64" fill="#050505"/><g transform="translate(32 32) scale(${k}) translate(-32 -32)"><path d="M18 13v20a14 14 0 0 0 28 0V13" fill="none" stroke="#f5f5f7" stroke-width="9"/></g></svg>`);
+await sharp(svg(1)).resize(192).png().toFile("public/icons/192.png"); await sharp(svg(1)).png().toFile("public/icons/512.png"); await sharp(svg(0.72)).png().toFile("public/icons/maskable.png"); await sharp(svg(0.9)).resize(180).png().toFile("src/app/apple-icon.png");

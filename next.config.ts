@@ -1,63 +1,46 @@
 import type { NextConfig } from "next";
 
-const isDev = process.env.NODE_ENV !== "production";
+const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const dev = process.env.NODE_ENV !== "production";
+// Public pages are statically rendered, so inline framework scripts cannot carry
+// a per-request nonce. /admin is dynamic and gets a strict nonce policy in proxy.ts.
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:${dev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob: ${supabase}`,
+  "font-src 'self' data:",
+  `connect-src 'self' blob: data: ${supabase}${dev ? " ws:" : ""}`,
+  "media-src 'self' blob:",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  `frame-ancestors ${process.env.FRAME_ANCESTORS || "'self'"}`,
+].join("; ");
 
-/**
- * Security headers. The CSP keeps `unsafe-inline` for scripts because Next.js
- * injects inline hydration/bootstrap scripts. Everything else is locked down
- * to self + Supabase + the optional AI provider endpoints used server-side.
- * Adjust `connect-src` if you add another provider.
- */
-const securityHeaders = [
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(), payment=()" },
-  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-  { key: "X-DNS-Prefetch-Control", value: "on" },
-  {
-    key: "Content-Security-Policy",
-    value: [
-      "default-src 'self'",
-      `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""} https://cdn.jsdelivr.net https://storage.googleapis.com`,
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "font-src 'self' https://fonts.gstatic.com data:",
-      "img-src 'self' data: blob: https://*.supabase.co",
-      "media-src 'self' blob:",
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://storage.googleapis.com https://generativelanguage.googleapis.com https://api.openai.com",
-      "worker-src 'self' blob:",
-      "frame-ancestors 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-      "object-src 'none'",
-    ].join("; "),
-  },
-];
-
-const nextConfig: NextConfig = {
+const config: NextConfig = {
+  poweredByHeader: false,
+  // Equal to the pages' revalidate time. A longer value adds stale-while-revalidate, which makes browsers show an out-of-date page once after an edit.
+  expireTime: 3600,
   reactStrictMode: true,
   devIndicators: false,
-  poweredByHeader: false,
-  experimental: {
-    // Photo uploads in the admin server action are capped at 8 MB; leave headroom for form overhead.
-    serverActions: { bodySizeLimit: "10mb" },
-  },
-  images: {
-    formats: ["image/avif", "image/webp"],
-    remotePatterns: [{ protocol: "https", hostname: "**.supabase.co" }],
-  },
+  allowedDevOrigins: ["*.e2b.app"],
+  serverExternalPackages: ["@electric-sql/pglite", "@electric-sql/pglite-pgvector", "sharp"],
+  turbopack: { root: import.meta.dirname },
+  images: { remotePatterns: supabase ? [{ protocol: "https", hostname: new URL(supabase).hostname }] : [], qualities: [75, 85] },
   async headers() {
+    const base = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(self), microphone=(self), gyroscope=(self), accelerometer=(self), xr-spatial-tracking=(self), geolocation=(), payment=()" },
+      { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+    ];
     return [
-      { source: "/(.*)", headers: securityHeaders },
-      {
-        source: "/sw.js",
-        headers: [
-          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
-          { key: "Service-Worker-Allowed", value: "/" },
-        ],
-      },
+      { source: "/(.*)", headers: base },
+      { source: "/((?!admin).*)", headers: [{ key: "Content-Security-Policy", value: csp }] },
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];
   },
 };
-
-export default nextConfig;
+export default config;
