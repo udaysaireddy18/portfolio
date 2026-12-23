@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { core, emitCore } from "@/stores/core";
 import { damp, smooth } from "@/lib/utils";
+import { useReduced } from "@/hooks";
 import { tick } from "@/lib/audio";
 import { dimensions } from "@/config/dimensions";
 
@@ -11,6 +12,7 @@ const homeK = () => (core.form === "home" ? (core.introDone ? 1 - smooth(2.2, 2.
 
 /** Optical glass at the centre. It bends the ring and particles behind it. */
 export function Glass({ on, light }: { on: boolean; light: boolean }) {
+  const reduced = useReduced();
   const m = useRef<THREE.Mesh>(null!), k = useRef(0);
   const mat = useMemo(() => on
     ? new THREE.MeshPhysicalMaterial({ transmission: 1, thickness: 1.1, ior: 1.48, roughness: 0, dispersion: 4, color: "#ffffff", envMapIntensity: 0.9, specularIntensity: 1 })
@@ -19,6 +21,7 @@ export function Glass({ on, light }: { on: boolean; light: boolean }) {
   useFrame((s, dt) => {
     k.current = damp(k.current, homeK(), 5, Math.min(dt, 0.05));
     m.current.visible = k.current > 0.02; m.current.scale.setScalar(Math.max(0.001, k.current) * 0.62);
+    if (reduced) return;
     m.current.rotation.y = s.clock.elapsedTime * 0.12; m.current.rotation.x = s.clock.elapsedTime * 0.07;
   });
   return <mesh ref={m} material={mat}><sphereGeometry args={[1, 64, 48]} /></mesh>;
@@ -29,6 +32,7 @@ const lineFrag = `uniform float uTime,uK,uOff; uniform vec3 uC; varying float vT
 /** Energy pathways: five tilted orbits, one for each dimension. */
 export function Pathways({ light }: { light: boolean }) {
   const g = useRef<THREE.Group>(null!), k = useRef(0);
+  const reduced = useReduced();
   const lines = useMemo(() => dimensions.map((_, i) => {
     const N = 220, pos = new Float32Array(N * 3), t = new Float32Array(N), R = 2.12 + i * 0.05;
     for (let j = 0; j < N; j++) { const a = (j / (N - 1)) * Math.PI * 2; pos[j * 3] = Math.cos(a) * R; pos[j * 3 + 1] = Math.sin(a) * R; pos[j * 3 + 2] = Math.sin(a * 5 + i) * 0.06; t[j] = j / (N - 1); }
@@ -39,7 +43,7 @@ export function Pathways({ light }: { light: boolean }) {
   useEffect(() => () => lines.forEach((l) => { l.geometry.dispose(); (l.material as THREE.Material).dispose(); }), [lines]);
   useFrame((_, dt) => {
     k.current = damp(k.current, homeK(), 4, Math.min(dt, 0.05)); g.current.visible = k.current > 0.02;
-    lines.forEach((l, i) => { const u = (l.material as THREE.ShaderMaterial).uniforms; u.uTime.value += dt; const hot = core.hover === i || (core.stage > 0.6 && core.stage < 1.6 && core.focus === i); u.uK.value = damp(u.uK.value, k.current * (hot ? 1.6 : 0.6), 6, dt); });
+    lines.forEach((l, i) => { const u = (l.material as THREE.ShaderMaterial).uniforms; if (!reduced) u.uTime.value += dt*(1+core.pulse*4); const hot = core.hover === i || (core.stage > 0.6 && core.stage < 1.6 && core.focus === i); u.uK.value = damp(u.uK.value, k.current * (hot ? 1.6 : 0.6), 6, dt); });
   });
   return <group ref={g}>{lines.map((l, i) => <primitive key={i} object={l} />)}</group>;
 }

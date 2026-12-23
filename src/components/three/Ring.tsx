@@ -21,7 +21,7 @@ export function Ring({ segments, light, reduced }: { segments: [number, number];
   const cur = useRef<P>({ ...presets[core.form] });
   const u = useMemo(() => ({ uTime: { value: 0 }, uMorph: { value: 1 }, uTwist: { value: 1 }, uR: { value: 1.5 }, uA: { value: 0.5 }, uB: { value: 0.15 }, uNoise: { value: 0.04 }, uFill: { value: 1 }, uPointer: { value: new THREE.Vector3(9, 9, 9) } }), []);
   const mat = useMemo(() => {
-    const m = new THREE.MeshPhysicalMaterial({ color: "#dfe3ea", metalness: 1, roughness: 0.06, envMapIntensity: 1.25 });
+    const m = new THREE.MeshPhysicalMaterial({ color: "#e9edff", iridescence: .55, iridescenceIOR: 1.38, iridescenceThicknessRange: [260, 520], clearcoat: .38, clearcoatRoughness: .11, metalness: 1, roughness: 0.06, envMapIntensity: 1.25 });
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\n${ringGLSL}`).replace("#include <beginnormal_vertex>", ringNormal).replace("#include <begin_vertex>", "vec3 transformed = sp;");
@@ -36,8 +36,8 @@ export function Ring({ segments, light, reduced }: { segments: [number, number];
     const d = Math.min(dt, 0.05), c = cur.current, p = presets[core.form], k = reduced ? 50 : 2.6;
     for (const key in c) c[key as keyof P] = damp(c[key as keyof P], p[key as keyof P], k, d);
     const busy = core.form === "intelligence" ? core.activity : 0;
-    u.uTime.value += reduced ? 0 : d * (1 + busy * 3);
-    u.uR.value = c.R; u.uA.value = c.a; u.uB.value = c.b; u.uTwist.value = c.twist; u.uNoise.value = c.noise * (1 + busy);
+    u.uTime.value += reduced ? 0 : d * (1 + busy * 3 + core.pulse * 5);
+    u.uR.value = c.R * (1 + .075 * Math.sin(Math.PI * core.pulse)); u.uA.value = c.a; u.uB.value = c.b; u.uTwist.value = c.twist; u.uNoise.value = c.noise * (1 + busy);
     let morph = 1, fill = 1;
     if (core.form === "home") {
       if (!core.introDone && core.intro >= 0) { morph = smooth(3.0, 4.4, core.intro); fill = smooth(1.9, 3.1, core.intro); }

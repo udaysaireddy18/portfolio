@@ -6,6 +6,7 @@ import { core, emitCore } from "@/stores/core";
 import { useUI, type Quality } from "@/stores/ui";
 import { useReduced } from "@/hooks";
 import { clamp, damp, lerp, smooth } from "@/lib/utils";
+import { LightField } from "./LightField";
 import { Ring } from "./Ring";
 import { Particles } from "./Particles";
 import { Glass, Pathways, Regions } from "./HomeForm";
@@ -43,6 +44,11 @@ function Studio({ light }: { light: boolean }) {
       m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m);
     };
     box(9, 3.4, 0, 7, 3, key, 5.5); box(2.6, 9, -7, 1, 3, "#dfe8ff", 2.6); box(0.7, 8, 7, 0, 1, "#ffffff", 7);
+    if (!light) {
+      box(1.2, 9, -5, -1, -3, "#24ceff", 5);
+      box(1.5, 7, 4, 0, 5, "#8760ff", 3.8);
+      box(6, .6, 0, -5, -2, "#ff84eb", 2.3);
+    }
     box(5, 0.5, 2, -6, 3, "#8de8ff", 1.6); box(1, 5, 5, 2, -6, "#6366f1", 2.4); box(3, 1, -3, 3, 7, "#ffffff", 1.6);
     const p = new THREE.PMREMGenerator(gl), rt = p.fromScene(s, 0.012);
     scene.environment = rt.texture;
@@ -61,7 +67,7 @@ function pose(aspect: number): Pose {
   const mix = (a: Pose, b: Pose, t: number): Pose => { const o = {} as Pose; for (const k in a) o[k as keyof Pose] = lerp(a[k as keyof Pose], b[k as keyof Pose], t); return o; };
   let p: Pose;
   if (core.form === "home") {
-    const hero = mk(lerp(0, 1.75, wide), lerp(0.72, 0.5, wide), lerp(0.62, 0.98, wide), -0.25, -0.5, 0.15);
+    const hero = mk(lerp(0, 1.75, wide), lerp(0.65, 0.5, wide), lerp(0.58, 0.98, wide), -0.25, -0.5, 0.15);
     const nav = mk(lerp(0, 1.5, wide), lerp(0.85, 0, wide), lerp(0.5, 0.92, wide), -0.95, 0.12, -Math.PI - core.focus * ((Math.PI * 2) / 5) + 0.62);
     const work = mk(lerp(0, 3.6, wide), lerp(1.4, 0.6, wide), lerp(0.8, 1.25, wide), -0.5, 0.9, -7, 0.22);
     const end = mk(lerp(0, 2.35, wide), lerp(1.55, 0.05, wide), lerp(0.42, 0.88, wide), 0, 0, -Math.PI * 4, 1);
@@ -87,6 +93,7 @@ function Rig({ children, reduced }: { children: React.ReactNode; reduced: boolea
   const first = useRef(true);
   useFrame(({ camera, size, scene }, dt) => {
     const d = Math.min(dt, 0.05), k = reduced ? 40 : 3.2;
+    core.pulse = reduced ? 0 : Math.max(0,core.pulse-d*.78);
     // Intro timeline
     if (core.intro >= 0 && !core.introDone) {
       core.intro += d; if (core.skipIntro) core.intro = SKIP;
@@ -104,7 +111,11 @@ function Rig({ children, reduced }: { children: React.ReactNode; reduced: boolea
     first.current = false;
     // Drag adds momentum; it eases home once released.
     const v = vel.current; v.x += core.dragX * 0.0009; v.y += core.dragY * 0.0009; core.dragX = core.dragY = 0;
-    v.ry += v.x; v.rx += v.y; v.x *= 0.94; v.y *= 0.94; v.rx *= 0.985; v.ry *= 0.985;
+    const frames = d*60;
+    v.ry += v.x*frames; v.rx += v.y*frames;
+    if (reduced) v.x = v.y = v.rx = v.ry = 0;
+    v.x *= .94**frames; v.y *= .94**frames;
+    v.rx *= .985**frames; v.ry *= .985**frames;
     spin.current.rotation.set(v.rx, v.ry, 0);
     // Camera: through the centre of the ring, then out to the resting position.
     let z = 9, x = 0;
@@ -160,8 +171,34 @@ function Forms() {
 function Input() {
   useEffect(() => {
     const m = (e: PointerEvent) => { core.px = (e.clientX / innerWidth) * 2 - 1; core.py = -((e.clientY / innerHeight) * 2 - 1); };
-    addEventListener("pointermove", m, { passive: true });
-    return () => removeEventListener("pointermove", m);
+    // Keep text selection, normal scrolling and navigation outside the sculpture.
+    let drag: { id:number; x:number; y:number } | null = null;
+    const down = (e:PointerEvent) => {
+      const el = e.target;
+      if (!(el instanceof Element) || !el.closest("#hero, .dim-hero") || el.closest("a, button, input, textarea, select, nav")) return;
+      if (!core.introDone || core.dim>.2 || !e.isPrimary || e.button!==0) return;
+      const x=e.clientX/innerWidth, y=e.clientY/innerHeight;
+      const portrait=innerWidth/innerHeight<1;
+      if (portrait ? y>.53 : x<.57) return;
+      core.pulse=1;
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+    };
+    const move = (e:PointerEvent) => {
+      m(e);
+      if (!drag || e.pointerId!==drag.id) return;
+      core.dragX += e.clientX-drag.x;
+      core.dragY += e.pointerType==="touch" ? 0 : e.clientY-drag.y;
+      drag.x=e.clientX; drag.y=e.clientY;
+    };
+    const stop = () => {drag=null;};
+    const controller=new AbortController();
+    const options={signal:controller.signal,passive:true};
+    addEventListener("pointerdown",down,options);
+    addEventListener("pointermove",move,options);
+    addEventListener("pointerup",stop,options);
+    addEventListener("pointercancel",stop,options);
+    addEventListener("blur",stop,options);
+    return () => controller.abort();
   }, []);
   const gyro = useUI((s) => s.gyro);
   useEffect(() => {
@@ -205,6 +242,7 @@ export default function World({ active, portrait }: { active: boolean; portrait:
       <Input /><Studio light={light} /><Governor /><Fader />
       <directionalLight position={[-3, 5, 4]} intensity={light ? 1.2 : 0.7} />
       <Rig reduced={reduced}>
+        <LightField reduced={reduced} light={light} detail={tier.ring[0]} />
         <Ring segments={tier.ring} light={light} reduced={reduced} />
         <Glass on={tier.glass} light={light} />
         <Pathways light={light} />

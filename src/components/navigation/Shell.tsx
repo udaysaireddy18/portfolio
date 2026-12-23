@@ -15,6 +15,7 @@ const Menu = dynamic(() => import("./Menu"));
 const Palette = dynamic(() => import("./Palette"));
 const Assistant = dynamic(() => import("@/components/ai/AssistantDock"));
 const World = dynamic(() => import("@/components/three/WorldMount"), { ssr: false });
+const LiteArtwork = dynamic(() => import("@/components/three/LiteArtwork"), { ssr: false });
 const DevDock = dynamic(() => import("@/components/portfolio/DevDock"), { ssr: false });
 
 export function Shell({ items, portrait }: { items: NavItem[]; portrait: string | null }) {
@@ -68,6 +69,7 @@ export function Shell({ items, portrait }: { items: NavItem[]; portrait: string 
     <>
       <a href="#main" className="fixed left-3 top-3 z-[80] -translate-y-24 bg-fg px-4 py-3 text-bg focus:translate-y-0">Skip to content</a>
       {use3D && <World portrait={portrait} />}
+      {ui.ready && ui.mode === "immersive" && ui.quality === "lite" && (path === "/" || dimensions.some(d => d.href === path)) && <LiteArtwork home={path === "/"} engineering={path === "/engineering"} />}
       <header className={cn("fixed inset-x-0 top-0 z-40 transition-colors duration-500", scrolled && "border-b border-line bg-bg")}>
         <div className="wrap flex h-16 items-center justify-between gap-4">
           <Link href="/" className="flex min-h-11 items-center gap-3 font-display text-[0.9375rem] font-medium text-fg" aria-label="Uday Sai Reddy, home">

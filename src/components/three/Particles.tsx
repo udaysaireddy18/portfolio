@@ -18,7 +18,7 @@ export function Particles({ count, light, portrait, reduced }: { count: number; 
   }, [count]);
   const mat = useMemo(() => new THREE.ShaderMaterial({ vertexShader: particleVert, fragmentShader: particleFrag, transparent: true, depthWrite: false,
     uniforms: { uMix: { value: 1 }, uTime: { value: 0 }, uSize: { value: 1.7 }, uDpr: { value: 1 }, uFade: { value: 0 }, uSpin: { value: 1 }, uPointer: { value: new THREE.Vector3(9, 9, 9) }, uColor: { value: new THREE.Color() } } }), []);
-  useEffect(() => { mat.uniforms.uColor.value.set(light ? "#23262e" : "#cfd8e8"); }, [mat, light]);
+  useEffect(() => { mat.uniforms.uColor.value.set(light ? "#23262e" : "#a2ceff"); }, [mat, light]);
   useEffect(() => () => geo.dispose(), [geo]);
   useEffect(() => () => mat.dispose(), [mat]);
   useEffect(() => { if (portrait) void samplePortrait(portrait, light).then((c) => { state.current.cloud = c; if (state.current.key === "identity") state.current.key = "home"; }); }, [portrait, light]);
