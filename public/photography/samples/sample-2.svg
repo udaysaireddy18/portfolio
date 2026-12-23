@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1250" viewBox="0 0 1000 1250">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141013"/><stop offset="0.55" stop-color="#27202a"/><stop offset="1" stop-color="#070506"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#d7dce5" stop-opacity="0.34"/><stop offset="1" stop-color="#d7dce5" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <radialGradient id="vig" cx="50%" cy="46%" r="72%"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.72"/></radialGradient>
+  </defs>
+  <rect width="1000" height="1250" fill="url(#bg)"/>
+  <ellipse cx="500" cy="720" rx="330" ry="430" fill="url(#halo)" opacity="0.8"/>
+      <path d="M500 330 C 590 330 640 410 640 505 C 640 570 612 618 585 646 C 600 700 660 720 760 790 C 840 845 880 950 900 1100 L 100 1100 C 120 950 160 845 240 790 C 340 720 400 700 415 646 C 388 618 360 570 360 505 C 360 410 410 330 500 330 Z" fill="#050506" stroke="#d7dce5" stroke-opacity="0.28" stroke-width="2"/>
+      <path d="M420 520 C 470 500 530 500 580 520" fill="none" stroke="#d7dce5" stroke-opacity="0.35" stroke-width="2"/>
+  <rect width="1000" height="1250" fill="url(#vig)"/>
+  <rect width="1000" height="1250" filter="url(#grain)" opacity="0.1"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#f5f5f7">
+    <text x="56" y="78" font-size="21" letter-spacing="4" opacity="0.86">SAMPLE PLATE</text>
+    <text x="56" y="108" font-size="14" letter-spacing="2.6" opacity="0.6">NOT A PHOTOGRAPH · REPLACE WITH ORIGINAL WORK</text>
+    <text x="56" y="1168" font-size="46" letter-spacing="1" font-family="Georgia, serif" font-style="italic">Portrait</text>
+    <text x="870" y="1168" font-size="16" letter-spacing="3" opacity="0.6">02 / 07</text>
+    <line x1="56" y1="1118" x2="944" y2="1118" stroke="#f5f5f7" stroke-opacity="0.22"/>
+    <text x="56" y="1206" font-size="13" letter-spacing="3.4" opacity="0.5">THE FIFTH DIMENSION · PERSPECTIVE</text>
+  </g>
+  <rect x="24" y="24" width="952" height="1202" fill="none" stroke="#f5f5f7" stroke-opacity="0.18"/>
+</svg>

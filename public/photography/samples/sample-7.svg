@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1250" viewBox="0 0 1000 1250">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0c0c0c"/><stop offset="0.55" stop-color="#242424"/><stop offset="1" stop-color="#050505"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#f5f5f7" stop-opacity="0.34"/><stop offset="1" stop-color="#f5f5f7" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <radialGradient id="vig" cx="50%" cy="46%" r="72%"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.72"/></radialGradient>
+  </defs>
+  <rect width="1000" height="1250" fill="url(#bg)"/>
+  <circle cx="500" cy="560" r="210" fill="none" stroke="#f5f5f7" stroke-opacity="0.3" stroke-width="1.4"/><path d="M0 360 C 180 270, 300 450, 500 360 S 820 270, 1000 390" fill="none" stroke="#f5f5f7" stroke-opacity="0.55" stroke-width="2.6"/><path d="M0 406 C 180 316, 300 496, 500 406 S 820 316, 1000 436" fill="none" stroke="#f5f5f7" stroke-opacity="0.518" stroke-width="2.49"/><path d="M0 452 C 180 362, 300 542, 500 452 S 820 362, 1000 482" fill="none" stroke="#f5f5f7" stroke-opacity="0.48600000000000004" stroke-width="2.38"/><path d="M0 498 C 180 408, 300 588, 500 498 S 820 408, 1000 528" fill="none" stroke="#f5f5f7" stroke-opacity="0.45400000000000007" stroke-width="2.27"/><path d="M0 544 C 180 454, 300 634, 500 544 S 820 454, 1000 574" fill="none" stroke="#f5f5f7" stroke-opacity="0.42200000000000004" stroke-width="2.16"/><path d="M0 590 C 180 500, 300 680, 500 590 S 820 500, 1000 620" fill="none" stroke="#f5f5f7" stroke-opacity="0.39" stroke-width="2.05"/><path d="M0 636 C 180 546, 300 726, 500 636 S 820 546, 1000 666" fill="none" stroke="#f5f5f7" stroke-opacity="0.35800000000000004" stroke-width="1.94"/><path d="M0 682 C 180 592, 300 772, 500 682 S 820 592, 1000 712" fill="none" stroke="#f5f5f7" stroke-opacity="0.32600000000000007" stroke-width="1.83"/><path d="M0 728 C 180 638, 300 818, 500 728 S 820 638, 1000 758" fill="none" stroke="#f5f5f7" stroke-opacity="0.29400000000000004" stroke-width="1.7200000000000002"/><path d="M0 774 C 180 684, 300 864, 500 774 S 820 684, 1000 804" fill="none" stroke="#f5f5f7" stroke-opacity="0.262" stroke-width="1.61"/><path d="M0 820 C 180 730, 300 910, 500 820 S 820 730, 1000 850" fill="none" stroke="#f5f5f7" stroke-opacity="0.23000000000000004" stroke-width="1.5"/><path d="M0 866 C 180 776, 300 956, 500 866 S 820 776, 1000 896" fill="none" stroke="#f5f5f7" stroke-opacity="0.19800000000000006" stroke-width="1.3900000000000001"/><path d="M0 912 C 180 822, 300 1002, 500 912 S 820 822, 1000 942" fill="none" stroke="#f5f5f7" stroke-opacity="0.16600000000000004" stroke-width="1.28"/><path d="M0 958 C 180 868, 300 1048, 500 958 S 820 868, 1000 988" fill="none" stroke="#f5f5f7" stroke-opacity="0.134" stroke-width="1.1700000000000002"/>
+  <rect width="1000" height="1250" fill="url(#vig)"/>
+  <rect width="1000" height="1250" filter="url(#grain)" opacity="0.1"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#f5f5f7">
+    <text x="56" y="78" font-size="21" letter-spacing="4" opacity="0.86">SAMPLE PLATE</text>
+    <text x="56" y="108" font-size="14" letter-spacing="2.6" opacity="0.6">NOT A PHOTOGRAPH · REPLACE WITH ORIGINAL WORK</text>
+    <text x="56" y="1168" font-size="46" letter-spacing="1" font-family="Georgia, serif" font-style="italic">Black and White</text>
+    <text x="870" y="1168" font-size="16" letter-spacing="3" opacity="0.6">07 / 07</text>
+    <line x1="56" y1="1118" x2="944" y2="1118" stroke="#f5f5f7" stroke-opacity="0.22"/>
+    <text x="56" y="1206" font-size="13" letter-spacing="3.4" opacity="0.5">THE FIFTH DIMENSION · PERSPECTIVE</text>
+  </g>
+  <rect x="24" y="24" width="952" height="1202" fill="none" stroke="#f5f5f7" stroke-opacity="0.18"/>
+</svg>
