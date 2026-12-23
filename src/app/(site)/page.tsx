@@ -5,7 +5,7 @@ import { HomeStage } from "@/components/dimensions/HomeStage";
 import { CoreNav } from "@/components/dimensions/CoreNav";
 import { HeroActions } from "@/components/dimensions/HeroActions";
 import { ArchitectureDiagram } from "@/components/portfolio/ArchitectureDiagram";
-import { ProjectRow, Status } from "@/components/portfolio/ProjectRow";
+import { Status } from "@/components/portfolio/ProjectRow";
 import { ContactForm } from "@/components/portfolio/ContactForm";
 import { ContactLinks } from "@/components/portfolio/ContactLinks";
 
@@ -15,8 +15,7 @@ export const metadata = { alternates: { canonical: "/" } };
 export default async function Home() {
   const { profile, projects } = await getContent();
   const [first, ...rest] = profile.fullName.toUpperCase().split(" ");
-  const lead = projects.find((p) => p.featured)!;
-  const others = projects.filter((p) => p.featured && p.slug !== lead.slug);
+  const lead = projects[0];
   const ld = { "@context": "https://schema.org", "@type": "Person", name: profile.fullName, url: site.url, email: `mailto:${profile.email}`, jobTitle: "Computer Science Student", affiliation: { "@type": "CollegeOrUniversity", name: "Aditya University" }, address: { "@type": "PostalAddress", addressRegion: "Andhra Pradesh", addressCountry: "IN" }, sameAs: [profile.github, profile.linkedin], knowsAbout: ["Software development", "Photography", "Artificial intelligence"] };
   return (
     <>
@@ -33,7 +32,7 @@ export default async function Home() {
         </div>
       </section>
       <CoreNav />
-      <section id="work" aria-labelledby="work-h" className="relative py-24 md:py-40">
+      {lead && <section id="work" aria-labelledby="work-h" className="relative py-24 md:py-40">
         <div className="wrap">
           <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
             <div className="lg:col-span-5">
@@ -44,10 +43,8 @@ export default async function Home() {
             </div>
             <div className="rise lg:col-span-7"><ArchitectureDiagram arch={lead.architecture} title={lead.title} /></div>
           </div>
-          <ul className="mt-20 border-t border-line md:mt-32">{others.map((p) => <ProjectRow key={p.slug} p={p} />)}</ul>
-          <Link href="/projects" className="link mt-8 inline-flex min-h-11 items-center font-display">All projects</Link>
         </div>
-      </section>
+      </section>}
       <section id="contact" aria-labelledby="contact-h" className="relative flex min-h-[100svh] items-end pb-16 pt-[62svh] md:items-center md:py-28">
         <div className="wrap max-md:bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] max-md:py-10">
           <h2 id="contact-h" className="hero-type max-w-[11ch] text-[clamp(2.75rem,6.6vw,6.75rem)]">Let’s build something worth remembering.</h2>

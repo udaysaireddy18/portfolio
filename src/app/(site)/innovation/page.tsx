@@ -4,18 +4,17 @@ import { getContent } from "@/services/content";
 import { DimHero } from "@/components/dimensions/DimHero";
 import { NextDimension } from "@/components/dimensions/NextDimension";
 import { Status } from "@/components/portfolio/ProjectRow";
-import { Archive } from "@/components/portfolio/Archive";
 import { ArchitectureDiagram } from "@/components/portfolio/ArchitectureDiagram";
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Innovation", description: "Featured projects by Uday Sai Reddy, with their real status, architecture and working demonstrations.", alternates: { canonical: "/innovation" } };
+export const metadata: Metadata = { title: "Innovation", description: "Explore ShareX, a file-sharing platform with AI study tools for students.", alternates: { canonical: "/innovation" } };
 export default async function Innovation() {
-  const { projects, archive } = await getContent();
+  const { projects } = await getContent();
   return (
     <>
-      <DimHero id="innovation"><p>Things I have built, am building, or want to build. Each one says which. Open a project for the problem, the architecture and something you can operate.</p></DimHero>
+      <DimHero id="innovation"><p>I built ShareX to help students share course materials and study them in one place. Follow a PDF from upload to inbox, then see how the study tools turn it into answers.</p></DimHero>
       <div className="solid relative py-16 md:py-28"><div className="wrap">
-        <h2 className="sr-only">Featured projects</h2>
-        {projects.filter((p) => p.featured).map((p, i) => (
+        <h2 className="sr-only">Featured project</h2>
+        {projects.map((p, i) => (
           <article key={p.slug} className="grid gap-10 border-t border-line py-14 lg:grid-cols-12 lg:gap-14 lg:py-24">
             <div className={i % 2 ? "lg:order-2 lg:col-span-5" : "lg:col-span-5"}>
               <Status status={p.status} />
@@ -27,8 +26,6 @@ export default async function Innovation() {
             <div className="rise lg:col-span-7"><ArchitectureDiagram arch={p.architecture} title={p.title} /></div>
           </article>
         ))}
-        <Link href="/projects" className="link inline-flex min-h-11 items-center font-display">All projects, including concepts</Link>
-        <div id="archive" className="scroll-mt-20"><Archive items={archive} /></div>
       </div></div>
       <NextDimension from="innovation" />
     </>

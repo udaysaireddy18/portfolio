@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button, Field, Icon } from "@/components/ui";
 interface R { mode: "vector" | "keyword"; hits: { title: string; href: string; section: string; text: string; score: number; why: string[] }[] }
-const tries = ["keeping money safe when two things happen at once", "finding a way across campus", "what does he want to become?", "pictures taken at night"];
+const tries = ["sharing files with classmates", "finding related study notes", "what does he want to become?", "pictures taken at night"];
 export default function SemanticSearch() {
   const [q, setQ] = useState(""), [r, setR] = useState<R | null>(null), [asked, setAsked] = useState(""), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
   const go = async (x: string) => { if (x.trim().length < 2) return; setQ(x); setBusy(true); setErr(""); try { const a = await fetch("/api/search", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ q: x }) }), b = await a.json(); if (!a.ok) throw new Error(b.error); setR(b); setAsked(x); } catch (e) { setErr(e instanceof Error && e.message !== "Failed to fetch" ? e.message : "Search needs a connection."); } setBusy(false); };

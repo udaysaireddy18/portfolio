@@ -13,7 +13,7 @@ export function buildKnowledge(c: Content, extra: { id: string; title: string; b
   c.education.forEach((e) => add(`edu-${e.id}`, `${e.degree}, ${e.institution}`, "Identity", "/identity#education", `${e.degree} in ${e.field}, ${e.institution}, ${e.period}. ${e.summary} ${e.details.join(" ")}`));
   add("skills", "Skills", "Identity", "/identity#skills", `Technical skills: ${c.skills.map((s) => `${s.name}: ${s.skills.join(", ")}`).join(". ")}.`);
   add("contact", "Contact", "Contact", "/#contact", `Contact Uday by email at ${p.email}, on LinkedIn at ${p.linkedin} or on GitHub at ${p.github}. The contact form on the home page also reaches him. He is open to internships and collaboration.`);
-  add("projects", "Projects", "Innovation", "/innovation", `Uday's projects: ${c.projects.map((x) => `${x.title} (${x.status})`).join(", ")}. Also in the archive: ${c.archive.map((x) => x.title).join(", ")}.`);
+  add("projects", "Projects", "Innovation", "/innovation", `Uday's projects: ${c.projects.map((x) => `${x.title} (${x.status})`).join(", ")}.`);
   for (const x of c.projects) {
     const h = `/projects/${x.slug}`; add(`p-${x.slug}`, x.title, "Innovation", h, `${x.title}: ${x.summary} Status: ${x.status}. ${x.statusNote} Built with ${x.stack.join(", ")}.`);
     add(`p-${x.slug}-why`, `${x.title}: problem and approach`, "Innovation", h, `${x.title}. Problem: ${x.problem} Approach: ${x.solution} Contribution: ${x.contribution}`);

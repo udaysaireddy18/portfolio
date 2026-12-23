@@ -3,7 +3,7 @@ import { complete, commands, execute } from "@/lib/terminal"; import { content }
 const run = (s: string) => execute(s, content);
 describe("terminal", () => {
   it("every command runs without arguments", () => { for (const c of Object.keys(commands)) expect(typeof run(c).text, c).toBe("string"); });
-  it("reads content and navigates", () => { expect(run("project sharex").text).toMatch(/In Development/); expect(run("open terrain").effect).toEqual({ go: "/labs/graphics/terrain" }); expect(run("open bank").effect).toEqual({ go: "/projects/bank-management-system" }); expect(run("theme light").effect).toEqual({ theme: "pearl" }); });
+  it("reads content and navigates", () => { expect(run("project sharex").text).toMatch(/In Development/); expect(run("open terrain").effect).toEqual({ go: "/labs/graphics/terrain" }); expect(run("open sharex").effect).toEqual({ go: "/projects/sharex" }); expect(content.projects.map(p => p.slug)).toEqual(["sharex"]); expect(content.archive).toEqual([]); expect(run("theme light").effect).toEqual({ theme: "pearl" }); });
   it("never treats input as code or as an object key", () => { for (const s of ["constructor", "__proto__", "toString", "hasOwnProperty x"]) expect(run(s).bad, s).toBe(true); expect(run("rm -rf /").text).toMatch(/cannot run programs/); expect(run("echo <img onerror=x>").text).toBe("<img onerror=x>"); expect(run("sudo su").bad).toBe(true); });
   it("completes", () => { expect(complete("cert", content).line).toBe("certificates "); expect(complete("project sh", content).line).toBe("project sharex "); expect(complete("e", content).options.length).toBeGreaterThan(1); });
 });

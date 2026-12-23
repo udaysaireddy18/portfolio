@@ -1,44 +1,118 @@
 "use client";
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { dimensions } from "@/config/dimensions";
-import { core, emitCore, onCore } from "@/stores/core";
-import { useUI } from "@/stores/ui";
-import { cn } from "@/lib/utils";
 
-/** The five dimensions as a list, and the same five as regions around the core. Both are links. */
+import Link from "next/link";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { dimensions } from "@/config/dimensions";
+import { core, emitCore } from "@/stores/core";
+import { useUI } from "@/stores/ui";
+
+const accents = ["#97daff", "#59e5ff", "#ffaf78", "#ffda94", "#c5a6ff"];
+const marks = [
+  "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 8 0 0 1 16 0",
+  "M12 2 3 7v10l9 5 9-5V7L12 2Zm0 20V12L3 7m9 5 9-5",
+  "M12 2v20M2 12h20M5 5l14 14M5 19 19 5",
+  "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0",
+  "M3 13h4l3-9 4 16 3-9 2 2h3",
+];
+const count = dimensions.length;
+
 export function CoreNav() {
   const [active, setActive] = useState(0);
-  const has3D = useUI((s) => s.ready && s.quality !== "lite" && s.mode === "immersive");
-  const drag = useRef<{ x: number; y: number } | null>(null);
-  useEffect(() => onCore(() => setActive(core.hover >= 0 ? core.hover : core.focus)), []);
-  const point = (i: number) => { core.focus = i; core.hover = i; emitCore(); };
+  const [visible, setVisible] = useState(false);
+  const section = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const swipe = useRef<{ x:number; y:number } | null>(null);
+  const lite = useUI(s => s.quality === "lite" || s.mode !== "immersive");
   const d = dimensions[active];
+
+  useEffect(() => {
+    const update = () => {
+      const rect = section.current!.getBoundingClientRect();
+      const height = stage.current!.offsetHeight;
+      setVisible(rect.top < height*.52 && rect.bottom > height*.48);
+      const travel = rect.height-height;
+      if (travel>1) setActive(Math.max(0,Math.min(count-1,Math.floor(-rect.top/travel*count))));
+    };
+    update();
+    window.addEventListener("scroll", update, { passive:true });
+    window.addEventListener("resize",update);
+    return () => {
+      window.removeEventListener("scroll",update);
+      window.removeEventListener("resize",update);
+    };
+  },[]);
+
+  useEffect(() => {
+    if (!visible || lite) return;
+    core.preview=d.id;
+    core.pulse=.72;
+    emitCore();
+    window.dispatchEvent(new Event("coreform"));
+    return () => {
+      core.preview=null;
+      window.dispatchEvent(new Event("coreform"));
+    };
+  },[d,visible,lite]);
+
+  function select(index:number) {
+    const i=(index+count)%count;
+    const rect=section.current!.getBoundingClientRect();
+    const travel=rect.height-stage.current!.offsetHeight;
+    // Jump within the pinned section so the next wheel gesture continues here.
+    if (travel>1) window.scrollTo({top:scrollY+rect.top+travel*(i+.5)/count,behavior:"instant"});
+    setActive(i);
+  }
+
   return (
-    <section id="dimensions" aria-labelledby="dim-h" className="relative h-[260svh]">
-      <div
-        className="sticky top-0 flex h-[100svh] touch-pan-y select-none flex-col justify-end pb-8 md:justify-center md:pb-0 md:pt-16"
-        onPointerDown={(e) => { if (!(e.target as HTMLElement).closest("a")) drag.current = { x: e.clientX, y: e.clientY }; }}
-        onPointerMove={(e) => { const s = drag.current; if (!s) return; core.dragX += e.clientX - s.x; core.dragY += e.pointerType === "touch" ? 0 : e.clientY - s.y; drag.current = { x: e.clientX, y: e.clientY }; }}
-        onPointerUp={() => { drag.current = null; }} onPointerLeave={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
-      >
-        <div className="wrap">
-          <h2 id="dim-h" className="sr-only">Five dimensions</h2>
-          <ul onPointerLeave={() => { core.hover = -1; emitCore(); }} className="w-fit">
-            {dimensions.map((x, i) => (
-              <li key={x.id}>
-                <Link href={x.href} onPointerEnter={() => point(i)} onFocus={() => point(i)} onBlur={() => { core.hover = -1; emitCore(); }}
-                  className={cn("hero-type block py-1 text-[clamp(2.6rem,min(7.6vw,11.2svh),7.5rem)] leading-[0.95] transition-[opacity,transform] duration-500", active === i ? "translate-x-0 opacity-100 md:translate-x-5" : "opacity-60 hover:opacity-100")}>{x.name}</Link>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-6 min-h-28 max-w-md md:mt-9" aria-live="polite"><p className="text-lg text-fg2">{d.purpose}</p><Link href={d.href} className="link mt-2 inline-flex min-h-11 items-center font-display">{d.enter}</Link></div>
-        </div>
-        {has3D && (
-          <div aria-hidden className="pointer-events-none fixed inset-0 z-10 hidden overflow-hidden md:block">
-            {dimensions.map((x, i) => <span key={x.id} ref={(el) => { core.labels[i] = el; }} className="absolute left-0 top-0 font-display text-[0.9375rem] text-fg" style={{ opacity: 0 }}>{x.name}</span>)}
+    <section id="dimensions" ref={section} aria-label="Five dimensions" aria-roledescription="carousel"
+      style={{"--slide":accents[active]} as CSSProperties}
+      onKeyDown={e=>{
+        if(e.altKey || e.ctrlKey || e.metaKey) return;
+        if(e.key==="ArrowRight" || e.key==="ArrowLeft"){
+          e.preventDefault();
+          select(active+(e.key==="ArrowRight"?1:-1));
+        }
+      }}>
+      <div className="dimension-stage" ref={stage}
+        onPointerDown={e=>{
+          if(!(e.target as HTMLElement).closest("button,a")){
+            swipe.current={x:e.clientX,y:e.clientY};
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }
+        }}
+        onPointerCancel={()=>{swipe.current=null;}}
+        onPointerUp={e=>{
+          const start=swipe.current;
+          swipe.current=null;
+          if(!start) return;
+          const x=e.clientX-start.x, y=e.clientY-start.y;
+          if(Math.abs(x)>45 && Math.abs(x)>Math.abs(y)*1.3) select(active+(x<0?1:-1));
+        }}>
+        <div className="wrap slide-layout">
+          {lite && <div aria-hidden className="slide-emblem" key={d.id}><svg viewBox="0 0 24 24"><path d={marks[active]}/></svg></div>}
+          <div className="slide-copy" aria-live="polite" aria-atomic="true">
+            <div key={d.id} className="slide-enter">
+              <div className="slide-index">Dimension 0{active+1} <span/> 05</div>
+              <h2 className="hero-type">{d.name}</h2>
+              <p>{d.purpose}</p>
+            </div>
+            <Link href={d.href} className="slide-open">{d.enter} <span aria-hidden>↗</span></Link>
           </div>
-        )}
+          <div className="slide-controls">
+            <div className="slide-track">
+              {dimensions.map((item,i)=><button type="button" key={item.id} aria-label={item.name}
+                aria-pressed={active===i} onClick={()=>select(i)}>
+                <svg aria-hidden viewBox="0 0 24 24"><path d={marks[i]}/></svg>
+                <span>{item.name}</span>
+              </button>)}
+            </div>
+            <div className="slide-arrows">
+              {[-1,1].map(step=><button key={step} type="button" aria-label={step<0?"Previous dimension":"Next dimension"} onClick={()=>select(active+step)}>
+                <svg aria-hidden viewBox="0 0 24 24" style={{transform:step<0?"rotate(180deg)":undefined}}><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+              </button>)}
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

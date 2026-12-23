@@ -5,7 +5,10 @@ export type Form = "home" | DimensionId;
  * state: scroll and pointer values change every frame and must not re-render.
  */
 export const core = {
-  form: "home" as Form,
+  routeForm: "home" as Form,
+  preview: null as DimensionId | null,
+  get form(): Form { return this.routeForm === "home" && this.preview ? this.preview : this.routeForm; },
+  set form(value: Form) { this.routeForm = value; },
   /** home page scroll: 0 hero, 1 navigation, 2 work, 3 contact */
   stage: 0,
   /** which region faces the viewer in the navigation section */

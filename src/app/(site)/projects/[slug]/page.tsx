@@ -21,7 +21,7 @@ function Row({ title, children }: { title: string; children: React.ReactNode }) 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params, { projects } = await getContent(), i = projects.findIndex((x) => x.slug === slug);
   if (i < 0) notFound();
-  const p = projects[i], next = projects[(i + 1) % projects.length];
+  const p = projects[i];
   const ld = { "@context": "https://schema.org", "@type": "CreativeWork", name: p.title, description: p.summary, url: `${site.url}/projects/${slug}`, creativeWorkStatus: p.status, author: { "@type": "Person", name: "Medapati Uday Sai Reddy", url: site.url }, ...(p.github && { codeRepository: p.github }) };
   return (
     <article className="wrap pb-10 pt-32 md:pt-44">
@@ -43,7 +43,7 @@ export default async function ProjectPage({ params }: Props) {
       {p.challenges.length > 0 && <Row title="Challenges"><div className="space-y-9">{p.challenges.map((c) => <div key={c.title}><h3 className="text-xl">{c.title}</h3><p className="mt-2 max-w-[62ch]">{c.body}</p></div>)}</div></Row>}
       {p.lessons.length > 0 && <Row title="Lessons"><ul className="max-w-[62ch] space-y-4 text-lg">{p.lessons.map((l) => <li key={l}>{l}</li>)}</ul></Row>}
       {p.future.length > 0 && <Row title="Next steps"><ul className="space-y-2">{p.future.map((f) => <li key={f}>{f}</li>)}</ul></Row>}
-      <Link href={`/projects/${next.slug}`} className="group block border-t border-line py-16 md:py-24"><span className="text-mute">Next project</span><span className="hero-type block text-[clamp(2.25rem,7vw,7rem)] transition-transform duration-700 group-hover:translate-x-3">{next.title}</span></Link>
+      <Link href="/perspective" className="group block border-t border-line py-16 md:py-24"><span className="text-mute">Next dimension</span><span className="hero-type block text-[clamp(2.25rem,7vw,7rem)] transition-transform duration-700 group-hover:translate-x-3">Perspective</span></Link>
     </article>
   );
 }

@@ -43,7 +43,6 @@ export function HomeStage() {
       const span = (trigger: string, start: string, end: string, on: (p: number) => void) => ScrollTrigger.create({ trigger, start, end, onUpdate: (s) => on(s.progress), onRefresh: (s) => { if (s.progress > 0) on(s.progress); } });
       const ts = [
         span("#dimensions", "top bottom", "top top", (p) => { core.stage = p; }),
-        span("#dimensions", "top top", "bottom bottom", (p) => { const f = Math.min(4, Math.floor(p * 5)); if (f !== core.focus) { core.focus = f; emitCore(); } }),
         span("#work", "top bottom", "top 20%", (p) => { if (p > 0) core.stage = 1 + p; }),
         span("#contact", "top 85%", "top 15%", (p) => { if (p > 0) core.stage = 2 + p; }),
       ];

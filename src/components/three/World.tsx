@@ -9,7 +9,7 @@ import { clamp, damp, lerp, smooth } from "@/lib/utils";
 import { LightField } from "./LightField";
 import { Ring } from "./Ring";
 import { Particles } from "./Particles";
-import { Glass, Pathways, Regions } from "./HomeForm";
+import { Glass, Pathways } from "./HomeForm";
 import { lower } from "./WorldMount";
 
 const Penteract = lazy(() => import("./forms/Penteract"));
@@ -80,6 +80,12 @@ function pose(aspect: number): Pose {
     if (core.form === "perspective") { p.ry = -0.5; p.rx = 0.16; p.s *= lerp(1, 1.12, wide); }
     if (core.form === "intelligence") { p.ry = -0.3; }
   }
+  if (core.preview && core.routeForm === "home") {
+    const compact = aspect < 1.05;
+    p.x = compact ? 0 : aspect * 1.35;
+    p.y = compact ? 1.22 : .18;
+    p.s *= compact ? Math.min(.88, aspect * 1.75) : .87;
+  }
   const free = core.form === "home" && core.stage > 2.6 ? 0.25 : 1;
   p.ry += px * 0.28 * free + core.tiltX * 0.5; p.rx += -py * 0.18 * free + core.tiltY * 0.4;
   p.fade *= 1 - core.dim;
@@ -101,7 +107,7 @@ function Rig({ children, reduced }: { children: React.ReactNode; reduced: boolea
     }
     const t = core.introDone ? SKIP : Math.max(0, core.intro);
     const p = pose(size.width / size.height), G = g.current;
-    const running = !core.introDone && core.form === "home";
+    const running = !core.introDone && core.routeForm === "home";
     const settle = running ? smooth(4.9, 6.1, t) : 1;
     const to = { x: p.x * settle, y: p.y * settle, s: running ? lerp(size.width < size.height ? 0.5 : 0.9, p.s, settle) : p.s, rx: p.rx * settle, ry: p.ry * settle, rz: p.rz * settle };
     const kk = first.current || running ? 1000 : k;
@@ -246,7 +252,6 @@ export default function World({ active, portrait }: { active: boolean; portrait:
         <Ring segments={tier.ring} light={light} reduced={reduced} />
         <Glass on={tier.glass} light={light} />
         <Pathways light={light} />
-        <Regions />
         <Particles count={tier.particles} light={light} portrait={portrait} reduced={reduced} />
         <Forms />
       </Rig>
