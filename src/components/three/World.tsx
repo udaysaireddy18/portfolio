@@ -7,6 +7,8 @@ import { useUI, type Quality } from "@/stores/ui";
 import { useReduced } from "@/hooks";
 import { clamp, damp, lerp, smooth } from "@/lib/utils";
 import { LightField } from "./LightField";
+import { Avatar } from "./Avatar";
+import { avatarUrl } from "@/config/avatar";
 import { Ring } from "./Ring";
 import { Particles } from "./Particles";
 import { Glass, Pathways } from "./HomeForm";
@@ -75,7 +77,7 @@ function pose(aspect: number): Pose {
     p = s < 1 ? mix(hero, nav, smooth(0, 1, s)) : s < 2 ? mix(nav, work, smooth(1, 2, s)) : mix(work, end, smooth(2, 3, s));
   } else {
     p = mk(lerp(0, 2.05, wide), lerp(1.2, 0, wide), lerp(0.55, 0.95, wide), 0, 0, 0);
-    if (core.form === "identity") { p.ry = 0.42; }
+    if (core.form === "identity") { p.ry = -.22 * wide; }
     if (core.form === "engineering") { p.rx = 0.25; p.ry = -0.35; p.x = lerp(0, 2.75, wide); p.s *= lerp(1, 0.9, wide); }
     if (core.form === "perspective") { p.ry = -0.5; p.rx = 0.16; p.s *= lerp(1, 1.12, wide); }
     if (core.form === "intelligence") { p.ry = -0.3; }
@@ -86,7 +88,7 @@ function pose(aspect: number): Pose {
     p.y = compact ? 1.22 : .18;
     p.s *= compact ? Math.min(.88, aspect * 1.75) : .87;
   }
-  const free = core.form === "home" && core.stage > 2.6 ? 0.25 : 1;
+  const free = core.form === "identity" ? .42 : core.form === "home" && core.stage > 2.6 ? 0.25 : 1;
   p.ry += px * 0.28 * free + core.tiltX * 0.5; p.rx += -py * 0.18 * free + core.tiltY * 0.4;
   p.fade *= 1 - core.dim;
   return p;
@@ -122,7 +124,9 @@ function Rig({ children, reduced }: { children: React.ReactNode; reduced: boolea
     if (reduced) v.x = v.y = v.rx = v.ry = 0;
     v.x *= .94**frames; v.y *= .94**frames;
     v.rx *= .985**frames; v.ry *= .985**frames;
-    spin.current.rotation.set(v.rx, v.ry, 0);
+    if (core.form === "identity") {
+      spin.current.rotation.set(.16*Math.tanh(v.rx),.28*Math.tanh(v.ry),0);
+    } else spin.current.rotation.set(v.rx, v.ry, 0);
     // Camera: through the centre of the ring, then out to the resting position.
     let z = 9, x = 0;
     if (running) { z = t < 4.55 ? lerp(8.4, 9, smooth(0, 3, t)) : 9; const dive = smooth(3.7, 4.9, t); if (t < 4.9) z = lerp(z, -0.4, dive * dive); else z = lerp(17, 9, 1 - (1 - smooth(4.9, 6.2, t)) ** 2); }
@@ -253,6 +257,7 @@ export default function World({ active, portrait }: { active: boolean; portrait:
         <Glass on={tier.glass} light={light} />
         <Pathways light={light} />
         <Particles count={tier.particles} light={light} portrait={portrait} reduced={reduced} />
+        {portrait === avatarUrl && <Suspense fallback={null}><Avatar /></Suspense>}
         <Forms />
       </Rig>
       {tier.fx && !light && <Suspense fallback={null}><Effects /></Suspense>}

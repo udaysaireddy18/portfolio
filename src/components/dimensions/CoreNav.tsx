@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import { avatarUrl } from "@/config/avatar";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { dimensions } from "@/config/dimensions";
@@ -89,7 +91,7 @@ export function CoreNav() {
           if(Math.abs(x)>45 && Math.abs(x)>Math.abs(y)*1.3) select(active+(x<0?1:-1));
         }}>
         <div className="wrap slide-layout">
-          {lite && <div aria-hidden className="slide-emblem" key={d.id}><svg viewBox="0 0 24 24"><path d={marks[active]}/></svg></div>}
+          {lite && <div aria-hidden className="slide-emblem" key={d.id}>{d.id === "identity" ? <Image src={avatarUrl} alt="" fill sizes="40vw" className="object-contain p-2" /> : <svg viewBox="0 0 24 24"><path d={marks[active]}/></svg>}</div>}
           <div className="slide-copy" aria-live="polite" aria-atomic="true">
             <div key={d.id} className="slide-enter">
               <div className="slide-index">Dimension 0{active+1} <span/> 05</div>

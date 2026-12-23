@@ -1,3 +1,4 @@
+import { avatarUrl } from "./avatar";
 import type { Content } from "@/types/content";
 
 /**
@@ -21,7 +22,7 @@ export const content: Content = {
     email: "udaysaireddy181@gmail.com",
     github: "https://github.com/udaysaireddy18",
     linkedin: "https://www.linkedin.com/in/uday-sai-reddy-medapati-b09328425/",
-    portraitUrl: null,
+    portraitUrl: avatarUrl,
     currentlyLearning: "Speech recognition, large language models and desktop automation",
   },
   education: [
