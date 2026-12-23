@@ -1,0 +1,14 @@
+import "server-only";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
+import { content } from "@/config/content";
+import type { Content } from "@/types/content";
+import { fromRows, type ContentRows } from "@/lib/database/map";
+import { publicClient, type Client } from "./client";
+export async function readContent(c: Client): Promise<Content | null> {
+  const list = ["education", "skill_categories", "skills", "interests", "projects", "project_media", "archive_projects", "certificates", "photo_categories", "photos"] as const, rows = { profiles: await c.select("profiles") } as ContentRows;
+  await Promise.all(list.map(async (t) => { rows[t] = await c.select(t, { published: true, order: "position" }); })); return fromRows(rows);
+}
+const fromDatabase = unstable_cache(async () => { const c = await publicClient(); return c ? readContent(c) : null; }, ["content"], { tags: ["content"], revalidate: 3600 });
+/** Published content from the database, or the bundled content when there is no database or it cannot be reached. */
+export const getContent = cache(async (): Promise<Content> => { if (!(await publicClient())) return content; try { return (await fromDatabase()) ?? content; } catch (e) { console.error("content:", e instanceof Error ? e.message : e); return content; } });
