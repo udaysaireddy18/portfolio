@@ -132,11 +132,89 @@ export const content: Content = {
         "Row Level Security keeps ownership rules in the database, where a forgotten check in one route cannot bypass them.",
       ],
       future: ["Finish the public download route for shared links", "Automated tests for the share and expiry rules", "Per-file permissions"],
-      screenshots: [],
+      screenshots: [
+        { url: "/projects/sharex-cover.webp", alt: "ShareX home page with the headline Share Files. Share Knowledge." },
+      ],
       github: "https://github.com/udaysaireddy18/shareX",
       demo: "https://udaysaireddy18.github.io/shareX/",
       experience: "sharex",
       experienceNote: "A model of the ShareX workflow that runs in your browser. No file leaves this page.",
+    },
+    {
+      slug: "coloursflux",
+      title: "ColoursFlux",
+      status: "Prototype",
+      statusNote:
+        "Live in demo mode with illustrative sample content. The public PWA works offline; the organiser dashboard needs a Supabase project and confirmed festival data before launch.",
+      featured: true,
+      summary:
+        "An offline-first festival companion for Colours 2K27 at Aditya University. Visitors keep the schedule, campus map, stalls and announcements after signal drops, while organisers manage content from a separate dashboard.",
+      problem:
+        "A festival schedule, campus map, stalls and notices are only useful if they still work while people move around a crowded campus with weak mobile signal.",
+      solution:
+        "ColoursFlux is a static, installable web app with a service-worker app shell and an IndexedDB data cache. A separate network-only dashboard talks straight to Supabase, with row-level security guarding every role and content type.",
+      contribution:
+        "Design and development by Uday, covering the public PWA, offline storage and sync states, the organiser dashboard, and the Supabase schema, policies and storage rules.",
+      stack: ["HTML", "CSS", "JavaScript", "ES modules", "Service Worker", "IndexedDB", "Supabase", "PostgreSQL", "Row Level Security"],
+      architecture: {
+        nodes: [
+          { id: "visitor", label: "Visitor browser", detail: "Static HTML, CSS and ES modules read cached data first, then refresh it in the background.", x: 10, y: 50 },
+          { id: "worker", label: "Service worker", detail: "Precaches the app shell and serves navigations network-first, then cache, then offline.html.", x: 34, y: 14 },
+          { id: "cache", label: "IndexedDB cache", detail: "Keeps the public festival dataset for instant renders and offline use.", x: 34, y: 84 },
+          { id: "supabase", label: "Supabase", detail: "Auth, PostgreSQL and Storage protected by row-level security using only the public anon key.", x: 62, y: 50 },
+          { id: "admin", label: "Admin dashboard", detail: "A network-only organiser dashboard for events, locations, vendors, offers, notices, sponsors and team roles. Never cached offline.", x: 86, y: 14 },
+          { id: "storage", label: "Storage bucket", detail: "Public festival images limited to 2 MB and cached by the service worker in a bounded list.", x: 86, y: 84 },
+        ],
+        edges: [
+          { from: "visitor", to: "worker", label: "navigate" },
+          { from: "visitor", to: "cache", label: "read cached data" },
+          { from: "visitor", to: "supabase", label: "REST refresh + sign in" },
+          { from: "worker", to: "cache", label: "precache shell" },
+          { from: "admin", to: "supabase", label: "authenticated CRUD + RLS" },
+          { from: "supabase", to: "storage", label: "media URLs" },
+        ],
+      },
+      database: [
+        { name: "app_config", columns: ["id", "festival_name", "tagline", "festival_start", "festival_end", "timezone", "contact_email", "data_version"], note: "Singleton row that drives the countdown, footer and contacts" },
+        { name: "events", columns: ["id", "title", "slug", "category", "event_date", "start_time", "end_time", "location_id", "status"], note: "Public sees published and cancelled events; drafts stay dashboard-only" },
+        { name: "locations", columns: ["id", "name", "location_type", "map_x", "map_y", "is_published"], note: "Pins on the stylised campus map" },
+        { name: "vendors", columns: ["id", "name", "category", "location_id", "approval_status", "is_sample"], note: "Only approved vendors appear publicly" },
+        { name: "offers", columns: ["id", "vendor_id", "title", "valid_from", "valid_until", "status"], note: "Active, unexpired offers for approved vendors" },
+        { name: "announcements", columns: ["id", "title", "message", "priority", "status", "published_at", "expires_at"], note: "Published, unexpired notices; publish time is set by a trigger" },
+        { name: "sponsorships", columns: ["id", "sponsor_name", "placement", "status", "is_paid"], note: "Manual payment verification; no payment processing" },
+        { name: "profiles", columns: ["id", "email", "full_name", "role"], note: "Roles: admin, editor, viewer. The last admin is protected by a trigger" },
+        { name: "activity_log", columns: ["id", "table_name", "action", "summary", "actor_email", "created_at"], note: "Written by database triggers, never by the browser" },
+      ],
+      challenges: [
+        {
+          title: "Offline data that stays honest",
+          body: "Cached data renders immediately and then refreshes in the background. When that sync fails, the page says it is showing saved data instead of quietly passing stale content off as live.",
+        },
+        {
+          title: "Keeping the dashboard out of the cache",
+          body: "The service worker precaches the public shell, but /admin/, Supabase REST and Auth traffic are never cached. An organiser editing stale data offline would be worse than waiting for signal.",
+        },
+        {
+          title: "Permissions enforced below the interface",
+          body: "The dashboard writes straight to Supabase PostgREST. Row-level security policies decide what an admin, editor or viewer may read and write, and a failed write keeps its dialog open with the field highlighted.",
+        },
+      ],
+      lessons: [
+        "Offline-first is a caching policy, not just an installable manifest: some traffic must explicitly never be cached.",
+        "Row Level Security keeps role rules in the database, so a hidden button is never the security boundary.",
+      ],
+      future: [
+        "Connect a Supabase project and replace the illustrative sample data",
+        "Confirm official festival dates, campus map pins, vendors, contacts and pricing with the organisers",
+        "Run the documented RLS and offline test matrix before sharing the QR code",
+      ],
+      screenshots: [
+        { url: "/projects/coloursflux-cover.webp", alt: "ColoursFlux home page showing the headline Feel the Flow. Live the Colours. and the festival countdown." },
+      ],
+      github: "https://github.com/udaysaireddy18/coloursflux",
+      demo: "https://www.coloursflux.udaysaireddy.dev/",
+      experience: null,
+      experienceNote: "",
     },
   ],
   archive: [],
@@ -147,18 +225,5 @@ export const content: Content = {
     { id: "dbms", title: "Database Management Systems", issuer: "Aditya University", via: "Coursera", date: "2026-09-07", imageUrl: "/certificates/database-management-systems.webp", pdfUrl: "/certificates/database-management-systems.pdf", verifyUrl: "https://coursera.org/verify/TOLN6UOWBDYA" },
   ],
   photoCategories: ["Nature", "Portrait", "Street", "Architecture", "Travel", "Cinematic", "Black and White"],
-  photos: [
-    ["nature", "Ridgelines", "Nature", "Layered mountain ridges fading into haze"],
-    ["portrait", "Form in side light", "Portrait", "A featureless plaster head lit from one side"],
-    ["street", "Wet road, late", "Street", "Out-of-focus street lights and an auto rickshaw reflected on a wet road"],
-    ["architecture", "Colonnade", "Architecture", "A repeating row of columns with hard shadows"],
-    ["travel", "Low sun over water", "Travel", "A small fishing boat in silhouette under a low sun"],
-    ["cinematic", "Doorway", "Cinematic", "A lone figure in a bright doorway, light falling through fog"],
-    ["bw", "Three spheres", "Black and White", "Three spheres in strong monochrome light"],
-  ].map(([id, title, category, alt]) => ({
-    id: `sample-${id}`, title, category, alt,
-    url: `/photography/samples/${id}.webp`,
-    editedFromUrl: id === "cinematic" ? "/photography/samples/cinematic-flat.webp" : null,
-    width: 1600, height: 1067, sample: true, exif: null,
-  })),
+  photos: [],
 };
