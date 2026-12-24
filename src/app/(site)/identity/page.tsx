@@ -3,10 +3,9 @@ import { getContent } from "@/services/content";
 import { DimHero } from "@/components/dimensions/DimHero";
 import { NextDimension } from "@/components/dimensions/NextDimension";
 import { Timeline } from "@/components/portfolio/Timeline";
-import { Certificates } from "@/components/portfolio/Certificates";
 import { Portrait } from "@/components/portfolio/Portrait";
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Identity", description: "Biography, education, certificates and technical background of Medapati Uday Sai Reddy.", alternates: { canonical: "/identity" } };
+export const metadata: Metadata = { title: "Identity", description: "Biography, education and technical background of Medapati Uday Sai Reddy.", alternates: { canonical: "/identity" } };
 export default async function Identity() {
   const c = await getContent(), p = c.profile;
   return (
@@ -29,7 +28,6 @@ export default async function Identity() {
             <dl className="lg:col-span-7">{c.skills.map((s) => <div key={s.id} className="grid gap-2 border-b border-line py-5 first:pt-0 sm:grid-cols-[14rem_1fr]"><dt className="text-mute">{s.name}</dt><dd className="font-display text-xl text-fg">{s.skills.join(", ")}</dd></div>)}</dl>
           </div>
         </section>
-        <section id="certificates" className="scroll-mt-16 border-t border-line py-20 md:py-32" aria-labelledby="certs"><div className="wrap"><h2 id="certs" className="text-[clamp(2.25rem,5vw,4.5rem)]">Certificates</h2><Certificates items={c.certificates} /></div></section>
       </div>
       <NextDimension from="identity" />
     </>
