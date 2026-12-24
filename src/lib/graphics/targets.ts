@@ -41,7 +41,7 @@ export function formTargets(form: Form | "u", n: number, portrait?: Float32Array
       const a = r() * 6.283, d = R + 0.75 + r() ** 2 * 2.4; o[k] = Math.cos(a) * d; o[k + 1] = Math.sin(a) * d; o[k + 2] = (r() - 0.5) * 0.16 * d;
     } else if (form === "identity") {
       if (portrait) { const p = (Math.floor(r() * (portrait.length / 3)) * 3); o[k] = portrait[p]; o[k + 1] = portrait[p + 1]; o[k + 2] = portrait[p + 2]; } else figure(r, i, n, o, k);
-    } else if (form === "engineering") {
+    } else if (form === "achievements") {
       const s = 0.42, m = 4, ax = Math.floor(r() * 3), v = [0, 1, 2].map(() => (Math.floor(r() * (2 * m + 1)) - m) * s); v[ax] = (r() - 0.5) * 2 * m * s; o[k] = v[0]; o[k + 1] = v[1]; o[k + 2] = v[2];
     } else if (form === "innovation") {
       const c = i % 23, y = 1 - (c / 22) * 2, q = Math.sqrt(1 - y * y), t = c * 2.39996, d = 0.1 + r() ** 3 * 0.8, a = r() * 6.283, b = Math.acos(2 * r() - 1);

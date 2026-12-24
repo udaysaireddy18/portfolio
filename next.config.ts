@@ -29,6 +29,12 @@ const config: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite", "@electric-sql/pglite-pgvector", "sharp"],
   turbopack: { root: import.meta.dirname },
   images: { remotePatterns: supabase ? [{ protocol: "https", hostname: new URL(supabase).hostname }] : [], qualities: [75, 85] },
+  async redirects() {
+    return [
+      { source: "/engineering", destination: "/achievements", permanent: true },
+      { source: "/engineering/:lab", destination: "/labs/engineering/:lab", permanent: true },
+    ];
+  },
   async headers() {
     const base = [
       { key: "X-Content-Type-Options", value: "nosniff" },

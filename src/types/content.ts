@@ -1,4 +1,4 @@
-export type DimensionId = "identity" | "engineering" | "innovation" | "perspective" | "intelligence";
+export type DimensionId = "identity" | "achievements" | "innovation" | "perspective" | "intelligence";
 export type ProjectStatus = "Completed" | "In Development" | "Prototype" | "Concept";
 
 export interface Profile {

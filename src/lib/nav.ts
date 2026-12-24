@@ -26,7 +26,7 @@ export function searchNav(items: NavItem[], q: string): NavItem[] {
     })
     .filter((r) => r.s > 0).sort((a, b) => b.s - a.s).map((r) => r.it).slice(0, 12);
 }
-/** Turns a spoken phrase such as "go to engineering" into a destination. */
+/** Turns a spoken phrase such as "go to achievements" into a destination. */
 export function voiceTarget(items: NavItem[], phrase: string): NavItem | null {
   const q = phrase.toLowerCase().replace(/\b(go|to|open|show|me|the|his|take|visit|please|dimension|laboratory|section)\b/g, " ").replace(/[^\p{L}\p{N} ]/gu, " ").trim();
   return q ? searchNav(items, q)[0] ?? null : null;

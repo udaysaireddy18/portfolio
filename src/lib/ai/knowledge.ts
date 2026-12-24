@@ -23,9 +23,9 @@ export function buildKnowledge(c: Content, extra: { id: string; title: string; b
     if (x.future.length) add(`p-${x.slug}-next`, `${x.title}: planned work`, "Innovation", h, `${x.title} future plans: ${x.future.join("; ")}.`);
   }
   c.archive.forEach((x, i) => add(`a-${i}`, x.title, "Innovation", "/innovation#archive", `${x.title}: ${x.summary} Built with ${x.stack.join(", ")}.`));
-  add("certs", "Certificates", "Identity", "/identity#certificates", `Certificates: ${c.certificates.map((x) => `${x.title}, ${x.issuer}${x.via ? ` through ${x.via}` : ""}${x.date ? `, ${formatDate(x.date)}` : ""}`).join("; ")}.`);
-  for (const [g, n, h] of [["engineering", "Engineering", "/engineering"], ["ai", "Intelligence", "/labs"], ["graphics", "Graphics laboratory", "/labs"]] as const) add(`labs-${g}`, `${n} laboratories`, n, h, `${n} laboratories on this site: ${labs.filter((l) => l.group === g).map((l) => l.title).join(", ")}.`);
-  labs.forEach((l) => add(`lab-${l.slug}`, l.title, l.group === "engineering" ? "Engineering" : "Laboratories", labHref(l), `${l.title} laboratory: ${l.blurb}`));
+  add("certs", "Certificates", "Achievements", "/achievements", `Certificates: ${c.certificates.map((x) => `${x.title}, ${x.issuer}${x.via ? ` through ${x.via}` : ""}${x.date ? `, ${formatDate(x.date)}` : ""}`).join("; ")}.`);
+  for (const [g, n, h] of [["engineering", "Computer science", "/labs#computer-science"], ["ai", "Artificial intelligence", "/labs#ai"], ["graphics", "Computer graphics", "/labs#graphics"]] as const) add(`labs-${g}`, `${n} laboratories`, n, h, `${n} laboratories on this site: ${labs.filter((l) => l.group === g).map((l) => l.title).join(", ")}.`);
+  labs.forEach((l) => add(`lab-${l.slug}`, l.title, l.group === "engineering" ? "Computer science" : l.group === "ai" ? "Artificial intelligence" : "Computer graphics", labHref(l), `${l.title} laboratory: ${l.blurb}`));
   extra.forEach((d) => d.body.match(/[\s\S]{1,900}(?:\s|$)/g)?.forEach((t, i) => add(`doc-${d.id}-${i}`, d.title, "Notes", "/intelligence", t.trim())));
   return o;
 }

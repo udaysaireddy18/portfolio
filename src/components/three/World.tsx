@@ -78,7 +78,7 @@ function pose(aspect: number): Pose {
   } else {
     p = mk(lerp(0, 2.05, wide), lerp(1.2, 0, wide), lerp(0.55, 0.95, wide), 0, 0, 0);
     if (core.form === "identity") { p.ry = -.22 * wide; }
-    if (core.form === "engineering") { p.rx = 0.25; p.ry = -0.35; p.x = lerp(0, 2.75, wide); p.s *= lerp(1, 0.9, wide); }
+    if (core.form === "achievements") { p.rx = 0.25; p.ry = -0.35; p.x = lerp(0, 2.75, wide); p.s *= lerp(1, 0.9, wide); }
     if (core.form === "perspective") { p.ry = -0.5; p.rx = 0.16; p.s *= lerp(1, 1.12, wide); }
     if (core.form === "intelligence") { p.ry = -0.3; }
   }
@@ -170,7 +170,7 @@ function Forms() {
   useEffect(() => { const id = setTimeout(() => setSeen([form]), 1600); return () => clearTimeout(id); }, [form]);
   return (
     <Suspense fallback={null}>
-      {seen.includes("engineering") && <Penteract />}
+      {seen.includes("achievements") && <Penteract />}
       {seen.includes("innovation") && <Network />}
       {seen.includes("perspective") && <CameraModel />}
       {seen.includes("intelligence") && <Neural />}

@@ -1,6 +1,6 @@
 /** Measures a running production build: npm run build, npm start, then npm run perf -- [url]. Writes docs/performance-data.json. */
 import { chromium } from "@playwright/test"; import { writeFileSync } from "node:fs";
-const url = process.argv[2] ?? "http://localhost:3000", pages = ["/", "/professional", "/identity", "/engineering/algorithms", "/projects/sharex", "/perspective", "/intelligence", "/labs/graphics/terrain"], out = [];
+const url = process.argv[2] ?? "http://localhost:3000", pages = ["/", "/professional", "/identity", "/labs/engineering/algorithms", "/projects/sharex", "/perspective", "/intelligence", "/labs/graphics/terrain"], out = [];
 const profiles = { desktop: { w: 1366, h: 768, cpu: 1, down: 10e6 / 8, rtt: 40 }, mobile: { w: 390, h: 844, cpu: 4, down: 1.6e6 / 8, rtt: 150, mobile: true } };
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-dev-shm-usage"] });
 for (const [profile, p] of Object.entries(profiles)) for (const path of pages) for (const quality of path === "/" ? ["first visit", "low"] : ["low"]) {

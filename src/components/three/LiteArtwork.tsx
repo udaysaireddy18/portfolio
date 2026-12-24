@@ -19,7 +19,7 @@ const threads = Array.from({length:54},(_,i)=>{
   }).join("");
 });
 
-export default function LiteArtwork({ home, engineering, identity }:{home:boolean; engineering:boolean; identity:string|null}) {
+export default function LiteArtwork({ home, achievements, identity }:{home:boolean; achievements:boolean; identity:string|null}) {
   const ref=useRef<HTMLDivElement>(null);
   useEffect(()=>{
     const scroll=()=>{
@@ -45,7 +45,7 @@ export default function LiteArtwork({ home, engineering, identity }:{home:boolea
       <circle r="209" fill="none" stroke="url(#spectrum)" opacity=".5" strokeDasharray="1 7"/>
       {identity ? <image href={identity} x="-194" y="-194" width="388" height="388" /> : <>
       <circle r="43" fill="url(#glass)" stroke="url(#spectrum)"/>
-      {engineering ? <>
+      {achievements ? <>
         {penteractEdges.map(([i,j])=><line key={i+"-"+j} x1={vertices[i*3]} y1={vertices[i*3+1]} x2={vertices[j*3]} y2={vertices[j*3+1]} stroke="#79b9ff" strokeOpacity=".68" />)}
         {Array.from({length:32},(_,i)=><circle key={i} cx={vertices[i*3]} cy={vertices[i*3+1]} r="3.4" fill="#70dfff"/>)}
       </> : <g fill="none" stroke="url(#spectrum)" opacity=".9">

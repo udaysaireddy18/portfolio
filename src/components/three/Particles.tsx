@@ -41,7 +41,7 @@ export function Particles({ count, light, portrait, reduced }: { count: number; 
     U.uDpr.value = dpr; U.uSpin.value = damp(U.uSpin.value, want === "home" ? 1 : 0, 4, d);
     U.uSize.value = want === "identity" ? 2 : 1.7;
     const fade = core.intro >= 0 && !core.introDone ? smooth(0, 1.2, core.intro) : 1;
-    U.uFade.value = damp(U.uFade.value, fade * (avatar ? .18 : want === "identity" ? 0.95 : want === "home" ? 0.62 : want === "engineering" ? 0.42 : 0.55), 5, d);
+    U.uFade.value = damp(U.uFade.value, fade * (avatar ? .18 : want === "identity" ? 0.95 : want === "home" ? 0.62 : want === "achievements" ? 0.42 : 0.55), 5, d);
     if (core.hand) v.set(core.hand.x, core.hand.y, 0.5); else v.set(core.px, core.py, 0.5);
     v.unproject(camera).sub(camera.position).normalize(); v.multiplyScalar(-camera.position.z / v.z).add(camera.position);
     ref.current.worldToLocal(v); if (reduced) v.set(9, 9, 9); U.uPointer.value.lerp(v, 0.15);

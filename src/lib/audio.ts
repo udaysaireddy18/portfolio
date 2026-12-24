@@ -2,7 +2,7 @@
 /** Optional synthesised sound. Nothing is created until the visitor turns sound on. */
 let ctx: AudioContext | null = null, master: GainNode, pad: OscillatorNode[] = [], filter: BiquadFilterNode;
 const chords: Record<string, number[]> = {
-  home: [55, 82.5, 123.5], identity: [65.4, 98, 146.8], engineering: [49, 73.4, 110], innovation: [61.7, 92.5, 138.6], perspective: [43.7, 65.4, 98], intelligence: [58.3, 87.3, 130.8],
+  home: [55, 82.5, 123.5], identity: [65.4, 98, 146.8], achievements: [73.4, 110, 146.8], innovation: [61.7, 92.5, 138.6], perspective: [43.7, 65.4, 98], intelligence: [58.3, 87.3, 130.8],
 };
 export function startSound(form: string) {
   ctx ??= new AudioContext();

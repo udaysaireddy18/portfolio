@@ -11,7 +11,7 @@ import { useUI } from "@/stores/ui";
 const accents = ["#97daff", "#59e5ff", "#ffaf78", "#ffda94", "#c5a6ff"];
 const marks = [
   "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 8 0 0 1 16 0",
-  "M12 2 3 7v10l9 5 9-5V7L12 2Zm0 20V12L3 7m9 5 9-5",
+  "M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM8.2 14.2 6.5 22l5.5-2.8L17.5 22l-1.7-7.8M9.5 10.5l1.7 1.7 3.3-3.4",
   "M12 2v20M2 12h20M5 5l14 14M5 19 19 5",
   "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0",
   "M3 13h4l3-9 4 16 3-9 2 2h3",
@@ -29,8 +29,10 @@ export function CoreNav() {
 
   useEffect(() => {
     const update = () => {
-      const rect = section.current!.getBoundingClientRect();
-      const height = stage.current!.offsetHeight;
+      if (!section.current || !stage.current) return;
+      const rect = section.current.getBoundingClientRect();
+      const height = stage.current.offsetHeight;
+      if (!height) return;
       setVisible(rect.top < height*.52 && rect.bottom > height*.48);
       const travel = rect.height-height;
       if (travel>1) setActive(Math.max(0,Math.min(count-1,Math.floor(-rect.top/travel*count))));
@@ -58,8 +60,9 @@ export function CoreNav() {
 
   function select(index:number) {
     const i=(index+count)%count;
-    const rect=section.current!.getBoundingClientRect();
-    const travel=rect.height-stage.current!.offsetHeight;
+    if (!section.current || !stage.current) return;
+    const rect=section.current.getBoundingClientRect();
+    const travel=rect.height-stage.current.offsetHeight;
     // Jump within the pinned section so the next wheel gesture continues here.
     if (travel>1) window.scrollTo({top:scrollY+rect.top+travel*(i+.5)/count,behavior:"instant"});
     setActive(i);
