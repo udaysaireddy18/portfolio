@@ -1,37 +1,51 @@
 "use client";
-/** Optional synthesised sound. Nothing is created until the visitor turns sound on. */
-let ctx: AudioContext | null = null, master: GainNode, pad: OscillatorNode[] = [], filter: BiquadFilterNode;
-const chords: Record<string, number[]> = {
-  home: [55, 82.5, 123.5], identity: [65.4, 98, 146.8], engineering: [49, 73.4, 110], innovation: [61.7, 92.5, 138.6], perspective: [43.7, 65.4, 98], intelligence: [58.3, 87.3, 130.8],
-};
-export function startSound(form: string) {
-  ctx ??= new AudioContext();
-  void ctx.resume();
-  if (pad.length) return setChord(form);
-  master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
-  filter = ctx.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 320; filter.connect(master);
-  pad = (chords[form] ?? chords.home).map((f, i) => {
-    const o = ctx!.createOscillator(), p = ctx!.createStereoPanner();
-    o.type = i === 0 ? "sine" : "triangle"; o.frequency.value = f; p.pan.value = (i - 1) * 0.6;
-    o.connect(p); p.connect(filter); o.start(); return o;
-  });
-  master.gain.linearRampToValueAtTime(0.07, ctx.currentTime + 2.5);
+import { useUI } from "@/stores/ui";
+
+const levels = { opening: .65, travel: .31, glass: .32, shutter: .5, interface: .6 };
+type Cue = keyof typeof levels;
+const sounds = new Map<Cue, HTMLAudioElement>();
+
+export function playCue(cue: Cue) {
+  if (!useUI.getState().sound) return;
+  let clip = sounds.get(cue);
+  if (!clip) {
+    clip = new Audio(cue === "interface" ? "/interface.wav" : `/sounds/${cue}.wav`);
+    clip.volume = levels[cue];
+    sounds.set(cue, clip);
+  }
+  clip.currentTime = 0;
+  return clip.play().then(() => true, (error: DOMException) => error.name !== "NotAllowedError");
 }
-export function setChord(form: string) {
-  if (!ctx || !pad.length) return;
-  (chords[form] ?? chords.home).forEach((f, i) => pad[i].frequency.linearRampToValueAtTime(f, ctx!.currentTime + 1.6));
+
+/** Browsers may require a trusted gesture before the first audible play. */
+export function startOpening() {
+  const controls = new AbortController();
+  const { signal } = controls;
+  const retry = (event: Event) => {
+    if (event.target instanceof Element && event.target.closest("[data-sound-toggle], [data-skip-intro]")) return;
+    if (scrollY > 40 || location.hash || !useUI.getState().sound) return;
+    attempt();
+  };
+  const attempt = () => {
+    void playCue("opening")?.then(allowed => {
+      if (signal.aborted) return;
+      if (allowed) controls.abort();
+      else {
+        document.addEventListener("pointerup", retry, { signal, capture: true });
+        document.addEventListener("keydown", retry, { signal, capture: true });
+      }
+    });
+  };
+  attempt();
+  return () => {
+    controls.abort();
+    sounds.get("opening")?.pause();
+  };
 }
-export function stopSound() {
-  if (!ctx || !pad.length) return;
-  const old = pad; pad = [];
-  master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.5);
-  setTimeout(() => old.forEach((o) => o.stop()), 700);
-}
-/** Short tick, panned to where the hovered region sits on screen. */
-export function tick(pan = 0, pitch = 1) {
-  if (!ctx || !pad.length) return;
-  const o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner(), t = ctx.currentTime;
-  o.frequency.setValueAtTime(880 * pitch, t); o.frequency.exponentialRampToValueAtTime(440 * pitch, t + 0.09);
-  g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-  p.pan.value = Math.max(-1, Math.min(1, pan)); o.connect(g); g.connect(p); p.connect(ctx.destination); o.start(t); o.stop(t + 0.14);
+
+export function toggleSound() {
+  const sound = !useUI.getState().sound;
+  useUI.setState({ sound });
+  if (sound) playCue(document.documentElement.dataset.intro === "1" ? "opening" : "glass");
+  else sounds.forEach(clip => clip.pause());
 }

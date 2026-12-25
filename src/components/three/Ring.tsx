@@ -11,7 +11,7 @@ interface P { R: number; a: number; b: number; twist: number; noise: number; rou
 const presets: Record<string, P> = {
   home: { R: 1.5, a: 0.5, b: 0.15, twist: 1, noise: 0.045, rough: 0.055, s: 1, z: 0, rx: 0 },
   identity: { R: 1.95, a: 0.035, b: 0.1, twist: 0, noise: 0, rough: 0.16, s: 1, z: -0.5, rx: 0 },
-  engineering: { R: 0.52, a: 0.09, b: 0.035, twist: 1, noise: 0, rough: 0.12, s: 1, z: 0, rx: 0.5 },
+  achievements: { R: 0.52, a: 0.09, b: 0.035, twist: 1, noise: 0, rough: 0.12, s: 1, z: 0, rx: 0.5 },
   innovation: { R: 2.4, a: 0.03, b: 0.03, twist: 0, noise: 0.3, rough: 0.12, s: 1, z: 0, rx: 1.2 },
   perspective: { R: 0.98, a: 0.07, b: 0.13, twist: 0, noise: 0, rough: 0.13, s: 1, z: 1.36, rx: 0 },
   intelligence: { R: 2.2, a: 0.05, b: 0.05, twist: 1, noise: 0.35, rough: 0.08, s: 1, z: 0, rx: 1.15 },

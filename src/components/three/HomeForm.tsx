@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { core, emitCore } from "@/stores/core";
 import { damp, smooth } from "@/lib/utils";
 import { useReduced } from "@/hooks";
-import { tick } from "@/lib/audio";
+import { playCue } from "@/lib/audio";
 import { dimensions } from "@/config/dimensions";
 
 const homeK = () => (core.form === "home" ? (core.introDone ? 1 - smooth(2.2, 2.7, core.stage) : smooth(4.9, 5.6, core.intro)) : 0);
@@ -74,7 +74,7 @@ export function Regions() {
         const a = Math.PI / 2 + (i / 5) * Math.PI * 2 - 0.3;
         return (
           <mesh key={d.id} ref={(m) => { nodes.current[i] = m; }} position={[Math.cos(a) * 2.3, Math.sin(a) * 2.3, 0]} scale={0.001}
-            onPointerOver={() => { core.hover = i; tick(core.px, 1 + i * 0.12); emitCore(); }} onPointerOut={() => { core.hover = -1; emitCore(); }}>
+            onPointerOver={() => { core.hover = i; playCue("interface"); emitCore(); }} onPointerOut={() => { core.hover = -1; emitCore(); }}>
             <sphereGeometry args={[1, 28, 20]} /><meshStandardMaterial color="#ffffff" metalness={1} roughness={0.08} emissive="#8de8ff" emissiveIntensity={0.04} />
           </mesh>
         );

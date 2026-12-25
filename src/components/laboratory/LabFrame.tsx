@@ -6,7 +6,7 @@ import { Icon } from "@/components/ui";
 /** Shared page frame for every laboratory: title, the tool itself, then the idea behind it. */
 export function LabFrame({ lab, children, wide }: { lab: LabMeta; children: ReactNode; wide?: boolean }) {
   const list = labs.filter((l) => l.group === lab.group), i = list.indexOf(lab), next = list[(i + 1) % list.length], note = labNotes[lab.slug];
-  const home = lab.group === "engineering" ? ["/engineering", "Engineering"] : ["/labs", "Laboratories"];
+  const home = ["/labs", "Laboratories"];
   return (
     <div className="solid page-in min-h-dvh pb-24 pt-28 sm:pt-32">
       <div className="wrap"><Link href={home[0]} className="link inline-flex min-h-9 items-center gap-2 text-mute"><Icon name="left" size={16} />{home[1]}</Link><h1 className="mt-5 max-w-4xl text-[clamp(2.4rem,6vw,5rem)] leading-[0.98]">{lab.title}</h1><p className="mt-5 max-w-2xl text-lg">{lab.blurb}</p></div>

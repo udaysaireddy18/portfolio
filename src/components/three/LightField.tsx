@@ -8,7 +8,7 @@ import { smooth } from "@/lib/utils";
 
 const spectra: Record<Form, [string, string]> = {
   home: ["#4cbfff", "#9561ff"],
-  engineering: ["#26eaff", "#485cff"],
+  achievements: ["#ffd36e", "#ff8a5b"],
   identity: ["#87ddff", "#9b88ff"],
   innovation: ["#ff9855", "#f04dbe"],
   perspective: ["#ffd08c", "#40bcbf"],
@@ -109,7 +109,7 @@ export function LightField({ reduced, light, detail }: { reduced:boolean; light:
     uniforms.cold.value.lerp(target.set(a),k);
     uniforms.warm.value.lerp(target.set(b),k);
     uniforms.density.value=viewport.dpr;
-    uniforms.dial.value += (Number(core.form==="engineering" || core.form==="perspective")-uniforms.dial.value)*k;
+    uniforms.dial.value += (Number(core.form==="achievements" || core.form==="perspective")-uniforms.dial.value)*k;
     const fade = core.form==="home" ? (core.introDone ? 1-smooth(1.5,2.45,core.stage) : smooth(4.9,5.9,core.intro)) : 1;
     uniforms.strength.value += (fade*(light ? .28 : 1)-uniforms.strength.value)*k;
     uniforms.pulse.value = reduced ? 0 : core.pulse;

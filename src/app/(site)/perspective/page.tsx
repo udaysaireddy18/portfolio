@@ -6,7 +6,7 @@ import { Compare } from "@/components/perspective/Compare";
 import { LensEntry } from "@/components/perspective/LensEntry";
 import Exposure from "@/components/perspective/Exposure";
 import { getContent } from "@/services/content";
-export const metadata: Metadata = { title: "Perspective", description: "A photography gallery, a before-and-after comparison and an interactive camera exposure simulator.", alternates: { canonical: "/perspective" } };
+export const metadata: Metadata = { title: "Perspective", description: "A photography gallery waiting for new work, plus an interactive camera exposure simulator.", alternates: { canonical: "/perspective" } };
 export default async function Perspective() {
   const { photos, photoCategories } = await getContent(), pair = photos.find((p) => p.editedFromUrl);
   return (

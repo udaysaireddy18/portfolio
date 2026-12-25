@@ -88,6 +88,7 @@ const paths: Record<string, string> = {
   arrow: "M5 12h14M13 6l6 6-6 6", up: "M7 17 17 7M8 7h9v9", close: "M6 6l12 12M18 6 6 18", menu: "M4 8h16M4 16h16", search: "M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12ZM20 20l-4.5-4.5",
   play: "M8 5v14l11-7z", pause: "M8 5v14M16 5v14", reset: "M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5", step: "M6 5v14l9-7zM18 5v14", mic: "M12 4a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V7a3 3 0 0 0-3-3ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3",
   send: "M4 12 20 5l-5 15-3-6z", full: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5", sound: "M4 10v4h4l5 4V6l-5 4zM17 9a4 4 0 0 1 0 6", stop: "M6 6h12v12H6z", left: "M19 12H5M11 6l-6 6 6 6", plus: "M12 5v14M5 12h14",
+  check: "M4.5 12.5 9.5 17.5 19.5 6.5", award: "M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12ZM8.5 14 7 22l5-3 5 3-1.5-8", shield: "M12 2.5 4.5 6v5.5c0 4.7 3.1 7.8 7.5 9.5 4.4-1.7 7.5-4.8 7.5-9.5V6L12 2.5ZM8.8 12l2.2 2.2 4.3-4.4", external: "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
 };
 export function Icon({ name, size = 18, className }: { name: string; size?: number; className?: string }) {
   return <svg aria-hidden viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className={cn("shrink-0", className)}><path d={paths[name]} /></svg>;

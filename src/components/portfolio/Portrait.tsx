@@ -1,6 +1,12 @@
+import { avatarUrl } from "@/config/avatar";
 import Image from "next/image";
 /** Uses the approved portrait when one has been uploaded; otherwise a typographic mark, never a stand-in photo. */
 export function Portrait({ url, name }: { url: string | null; name: string }) {
+  if (url === avatarUrl) return (
+    <div className="relative mx-auto aspect-square w-full max-w-[32rem] rounded-full border border-line bg-[radial-gradient(circle,#7447ff38,transparent_72%)]">
+      <Image src={url} alt={`Illustrated portrait of ${name}`} fill sizes="(min-width: 768px) 40vw, 100vw" className="object-contain p-3" />
+    </div>
+  );
   if (url) return <div className="relative aspect-[4/5] overflow-hidden"><Image src={url} alt={`Portrait of ${name}`} fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" /></div>;
   return (
     <div className="grid aspect-[4/5] max-h-[34rem] w-full place-items-center border border-line bg-bg1" role="img" aria-label="U monogram">

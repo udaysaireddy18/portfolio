@@ -35,8 +35,8 @@ export default function CameraModel() {
   });
   const cyl = (r: number, r2: number, h: number, z: number, mat: THREE.Material, open = false) => <mesh position={[0, 0, z]} rotation={[Math.PI / 2, 0, 0]} material={mat}><cylinderGeometry args={[r, r2, h, 72, 1, open]} /></mesh>;
   return (
-    <group ref={g} position={[0, -0.05, 0]} onClick={() => { if (core.form === "perspective" && core.dim < 0.3) { core.lensZoom = 0.001; emitCore(); } }}
-      onPointerOver={() => { if (core.form === "perspective" && core.dim < 0.3) document.body.style.cursor = "pointer"; }} onPointerOut={() => { document.body.style.cursor = ""; }}>
+    <group ref={g} position={[0, -0.05, 0]} onClick={() => { if (core.routeForm === "perspective" && core.dim < 0.3) { core.lensZoom = 0.001; emitCore(); } }}
+      onPointerOver={() => { if (core.routeForm === "perspective" && core.dim < 0.3) document.body.style.cursor = "pointer"; }} onPointerOut={() => { document.body.style.cursor = ""; }}>
       <RoundedBox args={[3.5, 1.75, 0.8]} radius={0.16} smoothness={5} material={m.leather} />
       <RoundedBox args={[3.52, 0.34, 0.82]} radius={0.1} smoothness={4} position={[0, 0.78, 0]} material={m.black} />
       <RoundedBox args={[3.52, 0.16, 0.82]} radius={0.06} smoothness={4} position={[0, -0.86, 0]} material={m.black} />

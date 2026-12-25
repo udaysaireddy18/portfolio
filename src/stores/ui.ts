@@ -8,7 +8,7 @@ export type Theme = "void" | "pearl";
 
 interface UI {
   mode: Mode; theme: Theme; quality: Quality; qualityChosen: boolean; motion: boolean; sound: boolean; gyro: boolean;
-  introSeen: boolean; lastPath: string | null;
+  lastPath: string | null;
   // transient
   palette: boolean; menu: boolean; ai: boolean; aiPrompt: string | null; suggestion: Quality | null; ready: boolean;
   set: (p: Partial<Omit<UI, "set">>) => void;
@@ -16,14 +16,16 @@ interface UI {
 export const useUI = create<UI>()(
   persist(
     (set) => ({
-      mode: "immersive", theme: "void", quality: "high", qualityChosen: false, motion: true, sound: false, gyro: false,
-      introSeen: false, lastPath: null,
+      mode: "immersive", theme: "void", quality: "high", qualityChosen: false, motion: true, sound: true, gyro: false,
+      lastPath: null,
       palette: false, menu: false, ai: false, aiPrompt: null, suggestion: null, ready: false,
       set: (p) => set(p),
     }),
     {
       name: "fifth-ui", skipHydration: true,
-      partialize: ({ mode, theme, quality, qualityChosen, motion, introSeen, lastPath }) => ({ mode, theme, quality, qualityChosen, motion, introSeen, lastPath }),
+      // Start each new visit with audio available, including older saved profiles.
+      merge: (saved, current) => ({ ...current, ...(saved as Partial<UI>), sound: true }),
+      partialize: ({ mode, theme, quality, qualityChosen, motion, lastPath }) => ({ mode, theme, quality, qualityChosen, motion, lastPath }),
     },
   ),
 );

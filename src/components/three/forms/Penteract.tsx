@@ -18,7 +18,7 @@ export default function Penteract() {
   const layers = useMemo(()=>Array.from({length:32},(_,i)=>i.toString(2).split("1").length-1),[]);
   const tint = useMemo(()=>new THREE.Color(),[]);
   const t = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), a: new THREE.Vector3(), b: new THREE.Vector3(), d: new THREE.Vector3(), s: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), out: new Float32Array(96) }), []);
-  const g = useForm("engineering", (k, _dt) => {
+  const g = useForm("achievements", (k, _dt) => {
     if (!reduced) phase.current += _dt*(1+core.pulse*2);
     projectPenteract(reduced ? 2.2 : phase.current * 0.23 + 1.2, t.out);
     const wave = reduced ? 2.45 : (phase.current * 1.65)%6;

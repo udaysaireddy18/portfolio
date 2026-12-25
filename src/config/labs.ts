@@ -40,4 +40,4 @@ export const labs: LabMeta[] = [
     ["rigid-bodies", "Rigid bodies", "A stack of blocks in the Rapier physics engine. Knock it over."],
   ]),
 ];
-export const labHref = (l: LabMeta) => (l.group === "engineering" ? `/engineering/${l.slug}` : `/labs/${l.group}/${l.slug}`);
+export const labHref = (l: LabMeta) => `/labs/${l.group}/${l.slug}`;

@@ -5,8 +5,8 @@
 - [x] Design system, two themes, four modes, five quality levels, reduced motion
 - [x] Six-stage intro with real loading progress, skip and memory of a previous visit
 - [x] The core: ring, five regions, pointer, touch, scroll and keyboard, with ordinary links beside it
-- [x] Identity, Engineering, Innovation, Perspective, Intelligence
-- [x] Seven engineering laboratories
+- [x] Identity, Achievements, Innovation, Perspective, Intelligence
+- [x] Seven computer science laboratories
 - [x] Six case studies with an architecture diagram and their own demonstration
 - [x] Gallery, viewer, exposure simulator, before and after
 - [x] UDAY.AI in English, Telugu and Hindi, with an offline fallback

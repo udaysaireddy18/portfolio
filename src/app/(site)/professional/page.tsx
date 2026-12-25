@@ -6,7 +6,7 @@ import { ContactForm } from "@/components/portfolio/ContactForm";
 import { ContactLinks } from "@/components/portfolio/ContactLinks";
 import { formatDate } from "@/lib/utils";
 export const revalidate = 3600;
-export const metadata: Metadata = { title: "Professional profile", description: "Uday Sai Reddy on one page: education, skills, projects with their real status, certificates and contact.", alternates: { canonical: "/professional" } };
+export const metadata: Metadata = { title: "Professional profile", description: "Uday Sai Reddy on one page: education, skills, ShareX, ColoursFlux, certificates and contact.", alternates: { canonical: "/professional" } };
 const Block = ({ id, title, children }: { id: string; title: string; children: React.ReactNode }) => <section aria-labelledby={id} className="grid gap-6 border-t border-line py-12 md:grid-cols-[14rem_1fr]"><h2 id={id} className="text-2xl">{title}</h2><div className="min-w-0">{children}</div></section>;
 export default async function Professional() {
   const c = await getContent(), p = c.profile, edu = [...c.education].sort((a, b) => Number(b.status === "current") - Number(a.status === "current"));
