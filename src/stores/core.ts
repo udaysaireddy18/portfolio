@@ -18,7 +18,6 @@ export const core = {
   dim: 0,
   intro: -1,
   introDone: false,
-  skipIntro: false,
   pulse: 0,
   dragX: 0, dragY: 0,
   px: 0, py: 0,

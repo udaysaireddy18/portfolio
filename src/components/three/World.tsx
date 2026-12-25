@@ -104,7 +104,7 @@ function Rig({ children, reduced }: { children: React.ReactNode; reduced: boolea
     core.pulse = reduced ? 0 : Math.max(0,core.pulse-d*.78);
     // Intro timeline
     if (core.intro >= 0 && !core.introDone) {
-      core.intro += d; if (core.skipIntro) core.intro = SKIP;
+      core.intro += d;
       if (core.intro >= SKIP) { core.introDone = true; core.intro = SKIP; emitCore(); }
     }
     const t = core.introDone ? SKIP : Math.max(0, core.intro);
@@ -240,7 +240,7 @@ export default function World({ active, portrait }: { active: boolean; portrait:
       camera={{ fov: 35, position: [0, 0, 9], near: 0.05, far: 60 }} gl={{ antialias: !tier.fx, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
         core.progress = 1;
-        if (core.intro < 0) core.intro = useUI.getState().introSeen || reduced || core.form !== "home" ? SKIP : 0;
+        if (core.intro < 0) core.intro = reduced || core.form !== "home" ? SKIP : 0;
         if (core.intro >= SKIP) core.introDone = true;
         emitCore();
         gl.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); setLost(true); });

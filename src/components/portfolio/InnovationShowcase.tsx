@@ -6,109 +6,51 @@ import { showcaseFor } from "@/config/project-showcase";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import { Icon } from "@/components/ui";
 
-const statusKey = (status: Project["status"]) => status.toLowerCase().replace(/\s+/g, "-");
-
 export function InnovationShowcase({ projects }: { projects: Project[] }) {
-  const total = String(projects.length).padStart(2, "0");
   return (
-    <div className="inn-shell">
-      <header className="inn-head">
-        <div>
-          <p className="inn-eyebrow"><span className="inn-dot" aria-hidden /> Selected work · {total} {projects.length === 1 ? "project" : "projects"}</p>
-          <h2 id="projects-title" className="inn-heading">Built to be <span>useful.</span></h2>
-        </div>
-        <p className="inn-lede">
-          {projects.length === 2
-            ? "Two working products: one helps students share and study course material; the other keeps a festival in everyone's pocket when the signal drops."
-            : "Working software built end to end, from the interface down to the data model."}
-        </p>
-      </header>
-
-      <div className="inn-list">
-        {projects.map((p, i) => {
-          const s = showcaseFor(p);
-          const tone = { "--inn-a": s.tone[0], "--inn-b": s.tone[1] } as CSSProperties;
-          return (
-            <article key={p.slug} className="inn-project" style={tone} aria-labelledby={`project-${p.slug}`}>
-              <div className="inn-cover">
-                <div className="inn-visual">
-                  {s.cover ? (
-                    <Image
-                      src={s.cover}
-                      alt={s.coverAlt}
-                      fill
-                      sizes="(min-width: 110rem) 104rem, 100vw"
-                      priority={i === 0}
-                      className="inn-cover-img"
-                    />
-                  ) : (
-                    <span className="inn-cover-fallback" aria-hidden />
-                  )}
-                  <span className="inn-cover-shade" aria-hidden />
-
-                  <div className="inn-cover-top">
-                    <span className="inn-index">{String(i + 1).padStart(2, "0")} / {total}</span>
-                    <span className="inn-kicker">{s.kicker}</span>
-                  </div>
-
-                  <div className="inn-caption">
-                    <div className="inn-caption-head">
-                      <span className="inn-status" data-status={statusKey(p.status)}>
-                        <span aria-hidden />{p.status}
-                      </span>
-                    </div>
-                    <h3 id={`project-${p.slug}`} className="inn-title">
-                      <Link href={`/projects/${p.slug}`}>{p.title}</Link>
-                    </h3>
-                    <p className="inn-tagline">{s.caption}</p>
-                    <ul className="inn-chips" aria-label={`${p.title} highlights`}>
-                      {s.highlights.map((h) => <li key={h}>{h}</li>)}
-                    </ul>
-                    <div className="inn-actions">
-                      <Link href={`/projects/${p.slug}`} className="inn-btn inn-btn-solid">
-                        Read the case study <Icon name="arrow" size={16} />
-                      </Link>
-                      {p.demo && (
-                        <a href={p.demo} target="_blank" rel="noreferrer noopener" className="inn-btn">
-                          Open live app <Icon name="external" size={14} />
-                          <span className="sr-only"> for {p.title} (opens in a new tab)</span>
-                        </a>
-                      )}
-                    </div>
-                  </div>
+    <div className="ach-shell">
+      <p className="ach-eyebrow"><span className="ach-dot" aria-hidden /> Portfolio · {String(projects.length).padStart(2, "0")}</p>
+      <h2 id="projects-title" className="ach-heading">Selected <span>projects</span></h2>
+      {projects.map((p, i) => {
+        const s = showcaseFor(p);
+        const href = `/projects/${p.slug}`;
+        return (
+          <article key={p.slug} className="product" style={{ "--ach-a": s.tone[0], "--ach-b": s.tone[1] } as CSSProperties}>
+            <div className="product-layout">
+              <Link className="product-stage" href={href} aria-label={`Explore ${p.title}`}>
+                <div className="product-browser">
+                  <span aria-hidden>● ● ●</span>
+                  {s.cover && <Image src={s.cover} alt={s.coverAlt} width={1280} height={800} sizes="(min-width: 960px) 50vw, 94vw" />}
+                </div>
+                <span className="product-launch"><Icon name="arrow" /></span>
+              </Link>
+              <div className="product-info">
+                <p className="ach-kicker">{String(i + 1).padStart(2, "0")} &nbsp; / &nbsp; {s.kicker}</p>
+                <h3>{p.title}</h3>
+                <p className="text-fg2">{s.caption}</p>
+                <ul className="my-6 flex flex-wrap gap-2">{s.highlights.map(h => <li key={h} className="rounded-full border border-line px-3 py-1 text-xs text-fg2">{h}</li>)}</ul>
+                <div className="flex flex-wrap items-center gap-4">
+                  <Link className="btn btn-solid" href={href}>Case study <Icon name="arrow" size={16} /></Link>
+                  {p.demo && <a href={p.demo} className="inline-flex min-h-11 items-center gap-2 text-sm hover:underline" target="_blank" rel="noopener noreferrer">Live app <Icon name="external" size={14} /></a>}
+                  {p.github && <a href={p.github} className="inline-flex min-h-11 items-center gap-2 text-sm hover:underline" target="_blank" rel="noopener noreferrer">GitHub <Icon name="external" size={14} /></a>}
                 </div>
               </div>
-
-              <div className={`inn-detail${i % 2 ? " inn-detail-rev" : ""}`}>
-                <div className="inn-about">
-                  <p className="inn-eyebrow">About {p.title}</p>
-                  <p className="inn-summary">{p.summary}</p>
-                  <p className="inn-note">{p.statusNote}</p>
-                  {p.github && (
-                    <div className="inn-links">
-                      <a className="link" href={p.github} target="_blank" rel="noreferrer noopener">
-                        Source on GitHub <Icon name="external" size={13} />
-                        <span className="sr-only"> for {p.title} (opens in a new tab)</span>
-                      </a>
-                    </div>
-                  )}
-                  <dl className="inn-stack">
-                    <dt>Built with</dt>
-                    <dd>{p.stack.join(" · ")}</dd>
-                  </dl>
+            </div>
+            <details className="product-details">
+              <summary>Inside {p.title} · Architecture &amp; stack <Icon name="plus" /></summary>
+              <div className="grid items-center gap-8 pb-8 lg:grid-cols-2">
+                <div>
+                  <p className="ach-kicker">{p.status}</p>
+                  <p className="my-4 text-xl">{p.summary}</p>
+                  <p className="text-mute">{p.statusNote}</p>
+                  <p className="mt-6 text-sm">{p.stack.join(" · ")}</p>
                 </div>
-                <div className="inn-arch">
-                  <div className="inn-arch-head">
-                    <p className="inn-eyebrow">Architecture</p>
-                    <p className="inn-arch-hint">Select a part to see how it connects.</p>
-                  </div>
-                  <ArchitectureDiagram arch={p.architecture} title={p.title} />
-                </div>
+                <ArchitectureDiagram arch={p.architecture} title={p.title} />
               </div>
-            </article>
-          );
-        })}
-      </div>
+            </details>
+          </article>
+        );
+      })}
     </div>
   );
 }

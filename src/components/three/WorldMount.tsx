@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { dimensions } from "@/config/dimensions";
 import { useUI, type Quality } from "@/stores/ui";
 import { core, emitCore, type Form } from "@/stores/core";
-import { setChord } from "@/lib/audio";
 
 const World = dynamic(() => { core.progress = 0.15; emitCore(); return import("./World").then((m) => { core.progress = 0.6; emitCore(); return m; }); }, { ssr: false });
 const order: Quality[] = ["ultra", "high", "medium", "low", "lite"];
@@ -34,7 +33,7 @@ export default function WorldMount({ portrait }: { portrait: string | null }) {
     const id = idle(() => setGo(true), { timeout: 900 });
     return () => (window.cancelIdleCallback ?? clearTimeout)(id as number);
   }, [qualityChosen, set]);
-  useEffect(() => { if (form) { core.form = form; setChord(form); emitCore(); } }, [form]);
+  useEffect(() => { if (form) { core.form = form; emitCore(); } }, [form]);
   // Pages without a scene never download the engine. Once a scene has been seen it stays mounted, paused, so going back is instant.
   if (form && !met) setMet(true);
   if (!go || !met) return null;

@@ -6,7 +6,7 @@ import { useReduced } from "@/hooks";
 
 /** Runs the opening sequence state and maps scroll position to the scene. */
 export function HomeStage() {
-  const ready = useUI((s) => s.ready), seen = useUI((s) => s.introSeen), quality = useUI((s) => s.quality), mode = useUI((s) => s.mode);
+  const ready = useUI((s) => s.ready), quality = useUI((s) => s.quality), mode = useUI((s) => s.mode);
   const reduced = useReduced();
   const [state, setState] = useState<"idle" | "on" | "done">("idle");
   const [progress, setProgress] = useState(0);
@@ -14,25 +14,48 @@ export function HomeStage() {
   useEffect(() => {
     if (!ready) return;
     const h = document.documentElement;
-    const finish = () => { delete h.dataset.intro; core.introDone = true; setState("done"); if (!useUI.getState().introSeen) useUI.setState({ introSeen: true }); };
-    if (h.dataset.intro !== "1" || reduced || quality === "lite" || mode !== "immersive") { if (h.dataset.intro === "1" || seen || reduced) finish(); return; }
-    const sync = () => {
-      setProgress(core.progress); setState("on");
-      if (core.introDone) { finish(); off(); clearInterval(id); }
-      else if (core.intro > 5.1) delete h.dataset.intro;
+    if (reduced || quality === "lite" || mode !== "immersive" || location.hash || scrollY > 40) {
+      delete h.dataset.intro;
+      core.introDone = true;
+      return;
+    }
+    h.dataset.intro = "1";
+    core.introDone = false;
+    core.intro = core.progress === 1 ? 0 : -1;
+    const controls = new AbortController();
+    const finish = () => {
+      delete h.dataset.intro;
+      core.introDone = true;
+      controls.abort();
+      setState("done");
     };
-    const off = onCore(sync); sync();
+    const sync = () => {
+      if (core.introDone) return finish();
+      setProgress(core.progress);
+      setState("on");
+      if (core.intro > 5.1) delete h.dataset.intro;
+    };
+    const off = onCore(sync);
     const started = performance.now();
     const id = setInterval(() => {
       if (core.intro > 5.1) delete h.dataset.intro;
-      if (core.intro <= 0 && performance.now() - started > 7000) { core.introDone = true; emitCore(); }
+      if (performance.now() - started > (core.intro <= 0 ? 7000 : 15000)) finish();
     }, 100);
-    const skip = () => { core.skipIntro = true; if (core.intro < 0) core.introDone = true; emitCore(); };
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape" || e.key === " " || e.key === "Enter") skip(); };
-    addEventListener("wheel", skip, { passive: true, once: true }); addEventListener("touchmove", skip, { passive: true, once: true }); addEventListener("keydown", key);
-    return () => { off(); clearInterval(id); removeEventListener("wheel", skip); removeEventListener("touchmove", skip); removeEventListener("keydown", key); };
-    // `seen` flips when this effect finishes; re-running then is a no-op.
-  }, [ready, reduced, quality, mode, seen]);
+    const { signal } = controls;
+    signal.addEventListener("abort", () => { off(); clearInterval(id); });
+    sync();
+    const opts = { passive: true, signal };
+    addEventListener("wheel", finish, opts);
+    addEventListener("touchmove", finish, opts);
+    window.addEventListener("keydown", (e) => {
+      if (["Escape", " ", "Enter"].includes(e.key)) finish();
+    }, opts);
+    return () => {
+      controls.abort();
+      delete h.dataset.intro;
+      core.introDone = true;
+    };
+  }, [ready, reduced, quality, mode]);
 
   useEffect(() => {
     let kill = () => {};
@@ -51,11 +74,11 @@ export function HomeStage() {
     return () => { dead = true; kill(); core.stage = 0; core.focus = 0; core.hover = -1; };
   }, []);
 
-  if (state !== "on") return null;
+  if (state !== "on" || quality === "lite" || reduced || mode !== "immersive") return null;
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 flex items-end justify-between gap-6 px-[var(--gut)] pb-7">
       <div role="status" className="text-sm text-mute">{progress < 1 ? <><span>{progress < 0.6 ? "Loading the 3D engine" : "Building the scene"}</span><span className="mt-2 block h-px w-44 bg-line"><span className="block h-px bg-fg transition-[width] duration-500" style={{ width: `${progress * 100}%` }} /></span></> : <span className="sr-only">Opening sequence playing</span>}</div>
-      <button type="button" className="btn bg-bg" onClick={() => { core.skipIntro = true; if (core.intro < 0) core.introDone = true; emitCore(); }}>Skip intro</button>
+      <button type="button" className="btn bg-bg" onClick={() => { core.introDone = true; emitCore(); }}>Skip intro</button>
     </div>
   );
 }

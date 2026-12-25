@@ -3,8 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { dimensions } from "@/config/dimensions";
 import { useUI, modes, type Quality } from "@/stores/ui";
-import { core } from "@/stores/core";
-import { startSound, stopSound } from "@/lib/audio";
+import { toggleSound } from "@/lib/audio";
 import { Dialog, Icon, Monogram, Select } from "@/components/ui";
 import { useSwitchMode } from "./useSwitchMode";
 
@@ -63,7 +62,7 @@ export default function Menu() {
               <h2 className="mb-2 text-base">Settings</h2>
               <Toggle label="Light theme" on={ui.theme === "pearl"} onClick={() => ui.set({ theme: ui.theme === "pearl" ? "void" : "pearl" })} />
               <Toggle label="Animation" note="Turn off to pause all motion" on={ui.motion} onClick={() => ui.set({ motion: !ui.motion })} />
-              <Toggle label="Sound" on={ui.sound} onClick={() => { if (ui.sound) stopSound(); else startSound(core.form); ui.set({ sound: !ui.sound }); }} />
+              <Toggle label="Sound" on={ui.sound} onClick={toggleSound} />
               <Toggle label="Tilt to look around" note="Uses your phone's motion sensor" on={ui.gyro} onClick={gyro} />
               <Toggle label="Fullscreen" on={full} onClick={() => { if (full) void document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => setNote("This browser does not allow fullscreen here.")); }} />
               <div className="mt-4"><Select label="3D quality" value={ui.quality} onChange={(v: Quality) => ui.set({ quality: v, qualityChosen: true, suggestion: null })} options={[{ id: "ultra", name: "Ultra" }, { id: "high", name: "High" }, { id: "medium", name: "Medium" }, { id: "low", name: "Low" }, { id: "lite", name: "Lite, no 3D" }]} /></div>
