@@ -49,8 +49,8 @@ export default async function Home() {
         <div className="wrap contact-layout">
           <div className="contact-intro">
             <p className="bio-label">Contact &nbsp; / &nbsp; {profile.location}</p>
-            <h2 id="contact-h">Let’s <em>talk.</em></h2>
-            <p>Have a project in mind, a role to discuss or a question about my work? Send me a message.</p>
+            <h2 id="contact-h">Let’s Build Something <em>Together.</em></h2>
+            <p>Have an idea, project, collaboration, or simply want to connect? Feel free to reach out.</p>
             <svg className="contact-flight" viewBox="0 0 500 185" aria-hidden>
               <defs>
                 <linearGradient id="wing" x2="1" y2="1">

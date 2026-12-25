@@ -526,14 +526,33 @@ html[data-mode="immersive"]:has([data-next-dimension]) { overscroll-behavior-y: 
 .contact-scene::before { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:58px 58px; opacity:.45; mask-image:radial-gradient(ellipse at 25% 53%,black,transparent 66%); }
 .contact-layout { display:grid; align-items:center; grid-template-columns:1fr 1.1fr; gap:6%; padding-block:clamp(6rem,9vh,10rem) 4rem; }
 .contact-intro { min-width:0; }
-.contact-intro h2 { font:500 clamp(4rem,8.65vw,10rem)/1 var(--font-display); margin:1.35rem 0; letter-spacing:-.08em; }
-.contact-intro em { color:var(--accent); font:italic 1.15em/.9 var(--font-serif); letter-spacing:-.045em; }
+.contact-intro h2 { font:500 clamp(3.4rem,5.35vw,6rem)/.99 var(--font-display); margin:1.35rem 0; letter-spacing:-.055em; }
+.contact-intro em { display:block; color:var(--accent); font:italic 1.15em/.9 var(--font-serif); letter-spacing:-.045em; }
 .contact-intro > p:not(.bio-label) { font-size:clamp(1rem,1.35vw,1.4rem); max-width:39ch; }
-.contact-flight { width:95%; max-width:34rem; margin-block:1rem; overflow:visible; }
+.contact-flight { width:58%; max-width:19rem; margin:.5rem 0 .9rem auto; overflow:visible; }
 .contact-flight g { filter:drop-shadow(0 16px 24px #5484ff55); }
-.contact-links > div > a { font:500 clamp(1rem,1.55vw,1.55rem)/1.35 var(--font-display); letter-spacing:-.025em; }
-.contact-links button { color:var(--accent); }
-.contact-links ul a:hover,.contact-links > div > a:hover { color:var(--accent); }
+.contact-links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; }
+.contact-mail,.contact-social,.contact-mail a,.contact-mail button,.contact-extra { display:flex; align-items:center; gap:.8rem; }
+.contact-mail,.contact-social { background:color-mix(in srgb,var(--bg1) 75%,transparent); color:var(--fg); border:1px solid color-mix(in srgb,var(--accent) 31%,transparent); padding:1.1rem; border-radius:1rem; font:500 clamp(1rem,1.4vw,1.35rem)/1.25 var(--font-display); transition:background .25s,border-color .25s; }
+.contact-mail,.contact-extra { grid-column:1/-1; justify-content:space-between; }
+.contact-mail { padding-block:.9rem; }
+.contact-mail a { min-width:0; flex:1; }
+.contact-mail small { display:block; margin-top:.2rem; font:400 clamp(.85rem,1.12vw,1.1rem)/1.4 var(--font-sans); color:var(--fg2); overflow-wrap:anywhere; }
+.contact-links svg { flex:none; }
+.contact-social svg:last-child { margin-left:auto; color:var(--accent); }
+.contact-mail button { min-width:44px; min-height:44px; justify-content:center; gap:.45rem; font-size:.875rem; color:var(--accent); border-radius:.6rem; }
+.contact-social:hover,.contact-mail:focus-within,.contact-mail:hover { border-color:var(--accent); background:color-mix(in srgb,var(--accent) 10%,var(--bg1)); }
+.contact-mail button:hover { background:var(--line); }
+.contact-extra { flex-wrap:wrap; font-size:.9rem; }
+.contact-extra span { color:var(--accent); }
+@media(max-width:480px) {
+  .contact-links { gap:.6rem; }
+  .contact-social,.contact-mail { padding:.85rem; gap:.55rem; }
+  .contact-mail a { gap:.65rem; }
+  .contact-mail button span { display:none; }
+  .contact-social svg:first-child { width:21px; }
+  .contact-mail small { font-size:.8rem; }
+}
 .contact-panel { padding:clamp(1.4rem,3vw,3.5rem); border-radius:1.65rem; border:1px solid color-mix(in srgb,var(--accent) 26%,transparent); background:linear-gradient(137deg,color-mix(in srgb,var(--accent) 8%,var(--bg1)),var(--bg1) 55%); box-shadow:0 30px 110px #0002; }
 .contact-panel .field { border-radius:.8rem; background:color-mix(in srgb,var(--bg) 62%,transparent); padding:.86rem 1rem; }
 .contact-panel .field:focus { outline:1px solid var(--accent); outline-offset:0; box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 10%,transparent); }
@@ -550,10 +569,9 @@ html[data-mode="immersive"]:has([data-next-dimension]) { overscroll-behavior-y: 
 }
 @media(max-width:900px) {
  .contact-layout { grid-template-columns:1fr; gap:2rem; padding-block:6rem 2rem; }
- .contact-flight { width:72%; margin:.8rem auto; max-width:20rem; }
+ .contact-flight { width:48%; margin:.75rem 0 .75rem auto; max-width:14rem; }
  .contact-links { margin-top:.5rem; }
- .contact-links ul { margin-top:.25rem; }
- .contact-intro h2 { font-size:clamp(4rem,15vw,7rem); }
+ .contact-intro h2 { font-size:clamp(2.85rem,11.8vw,5rem); }
  .contact-panel { padding:1.25rem; }
  .contact-topics button { padding:.58rem .7rem; }
 }
