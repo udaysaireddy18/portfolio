@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { dimensions } from "@/config/dimensions";
-import { tick } from "@/lib/audio";
+import { dimensions, nextDimension } from "@/config/dimensions";
+import { playCue } from "@/lib/audio";
 
 export function useDimensionScroll(path: string, enabled: boolean) {
   const router = useRouter();
@@ -11,6 +11,7 @@ export function useDimensionScroll(path: string, enabled: boolean) {
     const index = dimensions.findIndex(d => d.href === path);
     if (!enabled || index < 0) return;
 
+    const arrived = performance.now();
     let pending = false;
     let distance = 0, armed = false;
     let touch: { x: number; y: number; edge: number } | null = null;
@@ -25,9 +26,9 @@ export function useDimensionScroll(path: string, enabled: boolean) {
     const go = (direction: number) => {
       if (pending || !direction) return;
       pending = true;
-      tick(.68);
+      playCue("travel");
       const href = direction < 0 ? dimensions[index - 1]?.href ?? "/#dimensions"
-        : dimensions[(index + 1) % dimensions.length].href;
+        : nextDimension(dimensions[index].id).href;
       router.push(href);
     };
     const wheel = (e: WheelEvent) => {
@@ -40,7 +41,11 @@ export function useDimensionScroll(path: string, enabled: boolean) {
         distance = 0;
       }
       lastWheel.current = { time: now, direction };
-      if (pending || !armed || edge() !== direction) return;
+      if (pending || (!armed && direction === 1 && scrollY <= 2 && now - arrived < 450)) {
+        e.preventDefault();
+        return;
+      }
+      if (!armed || edge() !== direction) return;
       distance += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
       if (Math.abs(distance) >= 48) { e.preventDefault(); go(direction); }
     };

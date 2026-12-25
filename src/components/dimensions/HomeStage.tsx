@@ -2,11 +2,13 @@
 import { useEffect, useState } from "react";
 import { core, emitCore, onCore } from "@/stores/core";
 import { useUI } from "@/stores/ui";
+import { playCue, stopOpening, toggleSound } from "@/lib/audio";
 import { useReduced } from "@/hooks";
 
 /** Runs the opening sequence state and maps scroll position to the scene. */
 export function HomeStage() {
   const ready = useUI((s) => s.ready), quality = useUI((s) => s.quality), mode = useUI((s) => s.mode);
+  const sound = useUI(s => s.sound);
   const reduced = useReduced();
   const [state, setState] = useState<"idle" | "on" | "done">("idle");
   const [progress, setProgress] = useState(0);
@@ -23,6 +25,7 @@ export function HomeStage() {
     core.introDone = false;
     core.intro = core.progress === 1 ? 0 : -1;
     const controls = new AbortController();
+    let openingPlayed = false;
     const finish = () => {
       delete h.dataset.intro;
       core.introDone = true;
@@ -38,17 +41,21 @@ export function HomeStage() {
     const off = onCore(sync);
     const started = performance.now();
     const id = setInterval(() => {
+      if (!openingPlayed && core.intro >= 2.8) {
+        openingPlayed = true;
+        playCue("opening");
+      }
       if (core.intro > 5.1) delete h.dataset.intro;
       if (performance.now() - started > (core.intro <= 0 ? 7000 : 15000)) finish();
     }, 100);
     const { signal } = controls;
-    signal.addEventListener("abort", () => { off(); clearInterval(id); });
+    signal.addEventListener("abort", () => { off(); clearInterval(id); stopOpening(); });
     sync();
     const opts = { passive: true, signal };
     addEventListener("wheel", finish, opts);
     addEventListener("touchmove", finish, opts);
     window.addEventListener("keydown", (e) => {
-      if (["Escape", " ", "Enter"].includes(e.key)) finish();
+      if (e.key === "Escape" || ([" ", "Enter"].includes(e.key) && !(e.target instanceof HTMLButtonElement))) finish();
     }, opts);
     return () => {
       controls.abort();
@@ -77,8 +84,12 @@ export function HomeStage() {
   if (state !== "on" || quality === "lite" || reduced || mode !== "immersive") return null;
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 flex items-end justify-between gap-6 px-[var(--gut)] pb-7">
-      <div role="status" className="text-sm text-mute">{progress < 1 ? <><span>{progress < 0.6 ? "Loading the 3D engine" : "Building the scene"}</span><span className="mt-2 block h-px w-44 bg-line"><span className="block h-px bg-fg transition-[width] duration-500" style={{ width: `${progress * 100}%` }} /></span></> : <span className="sr-only">Opening sequence playing</span>}</div>
+      <div role="status" className="hidden text-sm text-mute sm:block">{progress < 1 ? <><span>{progress < 0.6 ? "Loading the 3D engine" : "Building the scene"}</span><span className="mt-2 block h-px w-44 bg-line"><span className="block h-px bg-fg transition-[width] duration-500" style={{ width: `${progress * 100}%` }} /></span></> : <span className="sr-only">Opening sequence playing</span>}</div>
+      <div className="flex shrink-0 flex-wrap gap-2">
+      <button type="button" data-sound-toggle className="btn bg-bg" aria-pressed={sound}
+        onClick={toggleSound}>{sound ? "Mute" : "Enable sound"}</button>
       <button type="button" className="btn bg-bg" onClick={() => { core.introDone = true; emitCore(); }}>Skip intro</button>
+      </div>
     </div>
   );
 }

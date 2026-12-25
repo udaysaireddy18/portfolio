@@ -2,11 +2,11 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { dimensions } from "@/config/dimensions";
 import { useUI } from "@/stores/ui";
 import { core } from "@/stores/core";
-import { tick, toggleSound } from "@/lib/audio";
+import { playCue, toggleSound } from "@/lib/audio";
 import { useDimensionScroll } from "./useDimensionScroll";
 import { cn } from "@/lib/utils";
 import { useReduced } from "@/hooks";
@@ -32,7 +32,10 @@ export function Shell({ items, portrait }: { items: NavItem[]; portrait: string 
       if (!(e.target instanceof Element)) return;
       const control = e.target.closest("a, button, summary");
       if (!control || control.closest("[data-sound-toggle], [role=switch]")) return;
-      tick(control.matches("a") ? .68 : 1.1);
+      if (control.closest(".slide-controls")) return;
+      if (control.closest(".credential, .ach-modal, .gallery-wall") || control.matches('a[href="/perspective"]')) playCue("shutter");
+      else if (control.matches("summary, a[download], a[href='/api/resume'], button[type=submit]")) playCue("glass");
+      else playCue(control.matches("a") ? "travel" : "interface");
     };
     document.addEventListener("click", click, true);
     return () => document.removeEventListener("click", click, true);
@@ -64,9 +67,19 @@ export function Shell({ items, portrait }: { items: NavItem[]; portrait: string 
     return () => { removeEventListener("scroll", f); removeEventListener("keydown", k); };
   }, []);
 
+  // Discard the outgoing page's scroll target before measuring the incoming scene.
+  useLayoutEffect(() => {
+    if (!dimensions.some(d => d.href === path) || location.hash) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    const frame = requestAnimationFrame(() => {
+      if (!location.hash) window.scrollTo({ top: 0, behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [path]);
+
   // Smooth scrolling belongs to the immersive presentation only.
   const smooth = ui.ready && ui.mode === "immersive" && !reduced && !admin;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!smooth || matchMedia("(pointer: coarse)").matches) return;
     let stop = () => {};
     let dead = false;
@@ -76,7 +89,7 @@ export function Shell({ items, portrait }: { items: NavItem[]; portrait: string 
       stop = () => l.destroy();
     });
     return () => { dead = true; stop(); };
-  }, [smooth]);
+  }, [smooth, path]);
 
   if (admin) return null;
   const use3D = ui.ready && ui.quality !== "lite" && (ui.mode === "immersive" || ui.mode === "gallery");

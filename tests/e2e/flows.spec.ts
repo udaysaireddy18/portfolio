@@ -27,3 +27,17 @@ test("a new scroll at a dimension boundary goes forward or back", async ({ page 
   await page.mouse.wheel(0, -120);
   await expect(page).toHaveURL(/identity$/);
 });
+
+test("scrolling enters each chapter at the top and ends at Communication", async ({ page }) => {
+  await prefs(page);
+  await page.goto("/identity");
+  await page.getByRole("button", { name: "Sound effects" }).click();
+  for (const target of ["achievements", "innovation", "perspective", "intelligence", "#contact"]) {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.mouse.wheel(0, 120);
+    await expect(page).toHaveURL(new RegExp("/" + target + "$"));
+    if (target !== "#contact") await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    else await expect(page.locator("#contact-h")).toBeInViewport();
+    await page.waitForTimeout(200); // Start a new gesture after the previous wheel burst.
+  }
+});

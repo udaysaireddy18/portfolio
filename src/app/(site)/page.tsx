@@ -45,8 +45,9 @@ export default async function Home() {
           </div>
         </div>
       </section>}
-      <section id="contact" aria-labelledby="contact-h" className="relative flex min-h-[100svh] items-end pb-16 pt-[62svh] md:items-center md:py-28">
+      <section id="contact" aria-labelledby="contact-h" className="relative flex min-h-[100svh] items-center pb-16 pt-24 md:py-28">
         <div className="wrap max-md:bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] max-md:py-10">
+          <p className="tech mb-5 uppercase tracking-[.2em] text-accent">Communication</p>
           <h2 id="contact-h" className="hero-type max-w-[11ch] text-[clamp(2.75rem,6.6vw,6.75rem)]">Let’s build something worth remembering.</h2>
           <div className="mt-12 grid max-w-3xl gap-12 md:grid-cols-[1.5fr_1fr]"><ContactForm email={profile.email} /><ContactLinks profile={profile} /></div>
         </div>

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { avatarUrl } from "@/config/avatar";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { playCue } from "@/lib/audio";
 import { dimensions } from "@/config/dimensions";
 import { core, emitCore } from "@/stores/core";
 import { useUI } from "@/stores/ui";
@@ -26,6 +27,14 @@ export function CoreNav() {
   const swipe = useRef<{ x:number; y:number } | null>(null);
   const lite = useUI(s => s.quality === "lite" || s.mode !== "immersive");
   const d = dimensions[active];
+  const previous = useRef(-1);
+  useEffect(() => {
+    if (!visible) { previous.current = -1; return; }
+    if (previous.current !== active) {
+      playCue(d.id === "perspective" ? "shutter" : d.id === "achievements" ? "glass" : "travel");
+      previous.current = active;
+    }
+  }, [active, visible, d.id]);
 
   useEffect(() => {
     const update = () => {
@@ -59,6 +68,10 @@ export function CoreNav() {
   },[d,visible,lite]);
 
   function select(index:number) {
+    if (index === count) {
+      document.getElementById("contact")?.scrollIntoView({ behavior: "instant" });
+      return;
+    }
     const i=(index+count)%count;
     if (!section.current || !stage.current) return;
     const rect=section.current.getBoundingClientRect();

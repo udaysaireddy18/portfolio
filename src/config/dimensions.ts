@@ -8,3 +8,8 @@ export const dimensions: Dimension[] = [
   { id: "intelligence", n: 5, name: "Intelligence", href: "/intelligence", purpose: "Ask my portfolio a question or train a small neural network and watch its predictions change.", enter: "Talk to UDAY.AI" },
 ];
 export const dimensionById = (id: string) => dimensions.find((d) => d.id === id)!;
+
+export function nextDimension(from: DimensionId) {
+  const index = dimensions.findIndex(d => d.id === from);
+  return dimensions[index + 1] ?? { name: "Communication", href: "/#contact" };
+}
