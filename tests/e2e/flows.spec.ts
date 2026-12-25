@@ -19,7 +19,7 @@ test("a new scroll at a dimension boundary goes forward or back", async ({ page 
   await prefs(page);
   await page.goto("/identity");
   await page.getByRole("button", { name: "Sound effects" }).click();
-  await expect(page.getByRole("button", { name: "Sound effects" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Sound effects" })).toHaveAttribute("aria-pressed", "false");
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await page.mouse.wheel(0, 120);
   await expect(page).toHaveURL(/achievements$/);
@@ -28,7 +28,7 @@ test("a new scroll at a dimension boundary goes forward or back", async ({ page 
   await expect(page).toHaveURL(/identity$/);
 });
 
-test("scrolling enters each chapter at the top and ends at Communication", async ({ page }) => {
+test("scrolling enters each chapter at the top and ends at Contact", async ({ page }) => {
   await prefs(page);
   await page.goto("/identity");
   await page.getByRole("button", { name: "Sound effects" }).click();
@@ -53,4 +53,31 @@ test("Identity switches scenes and lets visitors explore skills @mobile", async 
   await expect(photo).toHaveAttribute("aria-pressed", "false");
   await page.getByRole("button", { name: /Development tools/ }).click();
   await expect(page.locator(".skill-system")).toContainText("VS Code");
+});
+
+test("journey milestones show the right institution @mobile", async ({page}) => {
+  await prefs(page);
+  await page.goto("/identity#education");
+  await page.getByRole("button", {name:/Internship/}).click();
+  await expect(page.locator("#milestone")).toContainText("TECNINIT");
+  await page.getByRole("button", {name:"Next milestone"}).click();
+  await expect(page.locator("#milestone")).toContainText("Aditya University");
+});
+
+test("contact topics preserve custom text and submit with a mocked endpoint @mobile", async ({page}) => {
+  await prefs(page);
+  await page.route("**/api/contact", route => route.fulfill({json:{ok:true}}));
+  await page.goto("/#contact");
+  const form = page.getByRole("form", {name:"Contact"});
+  const topic = form.getByRole("button", {name:"Project idea"});
+  await form.getByRole("textbox", {name:"Subject"}).fill("Portfolio enquiry");
+  await topic.click();
+  await expect(form.getByRole("textbox", {name:"Subject"})).toHaveValue("Project idea");
+  await topic.click();
+  await expect(form.getByRole("textbox", {name:"Subject"})).toHaveValue("Portfolio enquiry");
+  await form.getByLabel("Name", {exact:true}).fill("Test User");
+  await form.getByLabel("Email", {exact:true}).fill("test@example.com");
+  await form.getByLabel("Message", {exact:true}).fill("Testing the contact form.");
+  await form.getByRole("button", {name:"Send message"}).click();
+  await expect(page.getByText("Message received.")).toBeVisible();
 });

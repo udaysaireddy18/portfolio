@@ -45,11 +45,31 @@ export default async function Home() {
           </div>
         </div>
       </section>}
-      <section id="contact" aria-labelledby="contact-h" className="relative flex min-h-[100svh] items-center pb-16 pt-24 md:py-28">
-        <div className="wrap max-md:bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] max-md:py-10">
-          <p className="tech mb-5 uppercase tracking-[.2em] text-accent">Communication</p>
-          <h2 id="contact-h" className="hero-type max-w-[11ch] text-[clamp(2.75rem,6.6vw,6.75rem)]">Let’s build something worth remembering.</h2>
-          <div className="mt-12 grid max-w-3xl gap-12 md:grid-cols-[1.5fr_1fr]"><ContactForm email={profile.email} /><ContactLinks profile={profile} /></div>
+      <section id="contact" aria-labelledby="contact-h" className="contact-scene">
+        <div className="wrap contact-layout">
+          <div className="contact-intro">
+            <p className="bio-label">Contact &nbsp; / &nbsp; {profile.location}</p>
+            <h2 id="contact-h">Let’s <em>talk.</em></h2>
+            <p>Have a project in mind, a role to discuss or a question about my work? Send me a message.</p>
+            <svg className="contact-flight" viewBox="0 0 500 185" aria-hidden>
+              <defs>
+                <linearGradient id="wing" x2="1" y2="1">
+                  <stop stopColor="#fff"/><stop offset=".42" stopColor="#95eaff"/><stop offset="1" stopColor="#6267ff"/>
+                </linearGradient>
+              </defs>
+              <path d="M-8 121C102 226 242 36 149 36S131 210 337 98" fill="none" stroke="var(--accent)" strokeWidth="1.7" strokeDasharray="4 8"/>
+              <g strokeLinejoin="round">
+                <path d="M284 67L464 9L347 91Z" fill="url(#wing)" stroke="#dbfaff"/>
+                <path d="M347 91L464 9L355 141Z" fill="#5268b1"/>
+                <path d="M355 141L369 99L407 112Z" fill="#243069"/>
+                <path d="M363 96L464 9L430 139Z" fill="url(#wing)" stroke="#ceecff"/>
+              </g>
+            </svg>
+            <ContactLinks profile={profile} />
+          </div>
+          <div className="contact-panel">
+            <ContactForm email={profile.email} />
+          </div>
         </div>
       </section>
     </>

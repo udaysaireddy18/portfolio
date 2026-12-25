@@ -11,5 +11,5 @@ export const dimensionById = (id: string) => dimensions.find((d) => d.id === id)
 
 export function nextDimension(from: DimensionId) {
   const index = dimensions.findIndex(d => d.id === from);
-  return dimensions[index + 1] ?? { name: "Communication", href: "/#contact" };
+  return dimensions[index + 1] ?? { name: "Contact", href: "/#contact" };
 }

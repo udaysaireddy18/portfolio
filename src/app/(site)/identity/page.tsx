@@ -4,7 +4,7 @@ import { IdentityScene } from "@/components/portfolio/IdentityScene";
 import { SkillOrbit } from "@/components/portfolio/SkillOrbit";
 import { Icon } from "@/components/ui";
 import { NextDimension } from "@/components/dimensions/NextDimension";
-import Image from "next/image";
+import { Journey } from "@/components/portfolio/Journey";
 export const revalidate = 3600;
 export const metadata: Metadata = { title: "Identity", description: "Biography, education and technical background of Medapati Uday Sai Reddy.", alternates: { canonical: "/identity" } };
 export default async function Identity() {
@@ -38,22 +38,7 @@ export default async function Identity() {
         <section id="education" className="bio-section wrap" aria-labelledby="edu">
           <p className="bio-label">Education &amp; experience</p>
           <h2 id="edu" className="ach-heading">My <span>journey</span></h2>
-          <div className="bio-path">
-            {c.education.map((e,i) => (
-              <details key={e.id} open={e.status === "current"} className="bio-stop" data-status={e.status}>
-                <summary>
-                  <span className="bio-date"><b aria-hidden>0{i+1}</b>{e.period}</span>
-                  <span><strong>{e.degree}</strong><span className="block text-fg2">{e.field}</span><span className="block text-sm text-mute">{e.institution}</span></span>
-                  <Icon name="plus" />
-                </summary>
-                <div className="bio-course">
-                  <p>{e.summary}</p>
-                  {e.details.map(t => <p key={t}>{t}</p>)}
-                  {e.imageUrl && <Image src={e.imageUrl} alt={e.institution} width={360} height={240} />}
-                </div>
-              </details>
-            ))}
-          </div>
+          <Journey items={c.education} />
         </section>
         <section id="skills" className="bio-section wrap" aria-labelledby="tech">
           <p className="bio-label">Technical background</p>

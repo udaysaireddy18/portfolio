@@ -16,14 +16,16 @@ interface UI {
 export const useUI = create<UI>()(
   persist(
     (set) => ({
-      mode: "immersive", theme: "void", quality: "high", qualityChosen: false, motion: true, sound: false, gyro: false,
+      mode: "immersive", theme: "void", quality: "high", qualityChosen: false, motion: true, sound: true, gyro: false,
       lastPath: null,
       palette: false, menu: false, ai: false, aiPrompt: null, suggestion: null, ready: false,
       set: (p) => set(p),
     }),
     {
       name: "fifth-ui", skipHydration: true,
-      partialize: ({ mode, theme, quality, qualityChosen, motion, sound, lastPath }) => ({ mode, theme, quality, qualityChosen, motion, sound, lastPath }),
+      // Start each new visit with audio available, including older saved profiles.
+      merge: (saved, current) => ({ ...current, ...(saved as Partial<UI>), sound: true }),
+      partialize: ({ mode, theme, quality, qualityChosen, motion, lastPath }) => ({ mode, theme, quality, qualityChosen, motion, lastPath }),
     },
   ),
 );
