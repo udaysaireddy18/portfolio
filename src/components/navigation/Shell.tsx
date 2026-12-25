@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { dimensions } from "@/config/dimensions";
 import { useUI } from "@/stores/ui";
 import { core } from "@/stores/core";
-import { playCue, toggleSound } from "@/lib/audio";
+import { listenForAudioGestures, playCue, toggleSound } from "@/lib/audio";
 import { useDimensionScroll } from "./useDimensionScroll";
 import { cn } from "@/lib/utils";
 import { useReduced } from "@/hooks";
@@ -42,6 +42,7 @@ export function Shell({ items, portrait }: { items: NavItem[]; portrait: string 
   }, []);
 
   const admin = path.startsWith("/admin");
+  useEffect(() => { if (!admin) return listenForAudioGestures(); }, [admin]);
 
   useEffect(() => { void Promise.resolve(useUI.persist.rehydrate()).then(() => useUI.setState({ ready: true })); }, []);
   useEffect(() => {
@@ -114,7 +115,7 @@ export function Shell({ items, portrait }: { items: NavItem[]; portrait: string 
           <div className="flex items-center gap-1">
             <button type="button" onClick={() => ui.set({ ai: true })} className="min-h-11 px-3 font-display text-[0.9375rem] text-fg">Ask <span className="hidden sm:inline">Uday </span>AI</button>
             <button type="button" data-sound-toggle aria-label="Sound effects" aria-pressed={ui.sound}
-              title={ui.sound ? "Mute sound effects" : "Enable sound effects"} onClick={toggleSound}
+              title="Sound effects" onClick={toggleSound}
               className="relative grid size-11 place-items-center text-mute aria-pressed:text-accent">
               <Icon name="sound" />
               {!ui.sound && <span aria-hidden className="absolute h-px w-5 -rotate-45 bg-current" />}

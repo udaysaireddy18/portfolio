@@ -81,3 +81,28 @@ test("contact topics preserve custom text and submit with a mocked endpoint @mob
   await form.getByRole("button", {name:"Send message"}).click();
   await expect(page.getByText("Message received.")).toBeVisible();
 });
+
+test("audio works across gestures without an enable prompt @mobile", async ({ page }) => {
+  await prefs(page, { sound: false });
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      const context = this.context;
+      const record = () => {
+        if (context.state === "running") document.documentElement.dataset.lastCue = String(this.buffer?.duration);
+      };
+      if (context.state === "running") record();
+      else context.addEventListener("statechange", record, { once: true });
+      start.apply(this, args);
+    };
+  });
+  await page.goto("/");
+  await expect(page.getByText("Enable sound", { exact: true })).toHaveCount(0);
+  await expect(page.locator(".lite-home")).toBeAttached();
+  await page.locator("#name").click();
+  await expect(page.locator("html")).toHaveAttribute("data-last-cue", "3");
+  await page.getByRole("button", {name: "Project idea"}).click();
+  await expect(page.locator("html")).toHaveAttribute("data-last-cue", "0.4");
+  await page.getByRole("button", {name: "Sound effects"}).click();
+  await expect(page.getByRole("button", {name: "Sound effects"})).toHaveAttribute("aria-pressed", "false");
+});

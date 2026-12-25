@@ -5,8 +5,9 @@ import { penteractEdges, projectPenteract } from "@/lib/graphics/penteract";
 
 // A static projection for visitors using Lite mode. No WebGL context or frame loop.
 const vertices = projectPenteract(1.4, new Float32Array(96), 86);
-const threads = Array.from({length:54},(_,i)=>{
-  const v=i*Math.PI*2/54;
+const threadCount = typeof window !== "undefined" && matchMedia("(pointer: coarse)").matches ? 28 : 54;
+const threads = Array.from({length:threadCount},(_,i)=>{
+  const v=i*Math.PI*2/threadCount;
   return Array.from({length:241},(_,j)=>{
     const a=j*Math.PI/120;
     const twist=2.5*a+.42;
@@ -22,8 +23,11 @@ const threads = Array.from({length:54},(_,i)=>{
 export default function LiteArtwork({ home, achievements, identity }:{home:boolean; achievements:boolean; identity:string|null}) {
   const ref=useRef<HTMLDivElement>(null);
   useEffect(()=>{
+    let last = -1;
     const scroll=()=>{
-      if(ref.current) ref.current.style.opacity=String(Math.max(0,1-window.scrollY/(innerHeight*.68)));
+      const opacity = Math.max(0,1-window.scrollY/(innerHeight*.68));
+      if(ref.current && opacity !== last) ref.current.style.opacity=String(opacity);
+      last = opacity;
     };
     scroll();
     addEventListener("scroll",scroll,{passive:true});

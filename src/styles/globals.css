@@ -584,3 +584,11 @@ html[data-mode="immersive"]:has([data-next-dimension]) { overscroll-behavior-y: 
 @media(prefers-reduced-motion:no-preference) {
  [data-motion=on] .contact-success { animation:rise .55s var(--ease); }
 }
+
+@media (pointer: coarse) {
+  .grain { display:none; }
+  .bio-nav { backdrop-filter:none; background:var(--bg); }
+  .id-switch, .ach-seal, .ach-dialog::backdrop { backdrop-filter:none; }
+  .id-portrait img, .contact-flight g, .journey-art, .credential-emblem { filter:none; }
+  .slide-enter { animation-name:rise; }
+}

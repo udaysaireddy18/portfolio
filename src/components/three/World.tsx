@@ -4,7 +4,7 @@ import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { core, emitCore } from "@/stores/core";
 import { useUI, type Quality } from "@/stores/ui";
-import { useReduced } from "@/hooks";
+import { useMedia, useReduced } from "@/hooks";
 import { clamp, damp, lerp, smooth } from "@/lib/utils";
 import { LightField } from "./LightField";
 import { Avatar } from "./Avatar";
@@ -24,11 +24,11 @@ export const tiers: Record<Exclude<Quality, "lite">, { dpr: number; particles: n
   ultra: { dpr: 2, particles: 30000, ring: [520, 72], glass: true, fx: true },
   high: { dpr: 1.5, particles: 17000, ring: [400, 56], glass: true, fx: true },
   medium: { dpr: 1.25, particles: 9000, ring: [280, 40], glass: false, fx: false },
-  low: { dpr: 1, particles: 4500, ring: [180, 28], glass: false, fx: false },
+  low: { dpr: 1, particles: 3200, ring: [156, 24], glass: false, fx: false },
 };
 
 /** A dark studio with a few large softboxes. Chrome is only as good as what it reflects. */
-function Studio({ light }: { light: boolean }) {
+function Studio({ light, compact }: { light: boolean; compact: boolean }) {
   const { gl, scene } = useThree();
   useEffect(() => {
     const s = new THREE.Scene();
@@ -52,12 +52,12 @@ function Studio({ light }: { light: boolean }) {
       box(6, .6, 0, -5, -2, "#ff84eb", 2.3);
     }
     box(5, 0.5, 2, -6, 3, "#8de8ff", 1.6); box(1, 5, 5, 2, -6, "#6366f1", 2.4); box(3, 1, -3, 3, 7, "#ffffff", 1.6);
-    const p = new THREE.PMREMGenerator(gl), rt = p.fromScene(s, 0.012);
+    const p = new THREE.PMREMGenerator(gl), rt = p.fromScene(s, 0.012, .1, 100, { size: compact ? 128 : 256 });
     scene.environment = rt.texture;
     s.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } });
     p.dispose();
     return () => { scene.environment = null; rt.dispose(); };
-  }, [gl, scene, light]);
+  }, [gl, scene, light, compact]);
   return null;
 }
 
@@ -147,7 +147,7 @@ function Fader() {
 }
 
 /** Measures real frame times and suggests a lower tier when they are poor. */
-function Governor() {
+function Governor({ limited }: { limited: boolean }) {
   const set = useThree((s) => s.setDpr), dpr = useThree((s) => s.viewport.dpr);
   const acc = useRef({ n: 0, t: 0, warm: 0 });
   useFrame((_, dt) => {
@@ -157,6 +157,11 @@ function Governor() {
     if (a.t < 3) return;
     const ms = (a.t / a.n) * 1000; a.n = 0; a.t = 0;
     (window as unknown as { __coreMs?: number }).__coreMs = ms;
+    if (limited) {
+      // At a 30 fps cap a 33 ms frame is expected. Only fall back below ~19 fps.
+      if (ms > 52 && !useUI.getState().qualityChosen) useUI.setState({ quality: "lite", suggestion: null });
+      return;
+    }
     if (ms > 24 && dpr > 1) set(Math.max(1, dpr - 0.25));
     else if (ms > 30) { const u = useUI.getState(); if (!u.qualityChosen && !u.suggestion && u.quality !== "lite") u.set({ suggestion: lower(u.quality) }); }
   });
@@ -176,6 +181,24 @@ function Forms() {
       {seen.includes("intelligence") && <Neural />}
     </Suspense>
   );
+}
+
+// Let the browser composite touch scrolling independently from the 3D scene.
+function MobileFrames() {
+  const invalidate = useThree(s => s.invalidate);
+  useEffect(() => {
+    let frame = 0, last = -Infinity;
+    const draw = (now: number) => {
+      if (now - last >= 32) {
+        last = now;
+        invalidate();
+      }
+      frame = requestAnimationFrame(draw);
+    };
+    frame = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(frame);
+  }, [invalidate]);
+  return null;
 }
 
 function Input() {
@@ -220,24 +243,28 @@ function Input() {
   return null;
 }
 
-export default function World({ active, portrait }: { active: boolean; portrait: string | null }) {
+export default function World({ active, portrait, route }: { route: string; active: boolean; portrait: string | null }) {
   const quality = useUI((s) => s.quality), theme = useUI((s) => s.theme), overlay = useUI((s) => s.menu || s.palette);
   const reduced = useReduced();
   const [hidden, setHidden] = useState(false), [covered, setCovered] = useState(false), [lost, setLost] = useState(false);
+  const mobile = useMedia("(pointer: coarse)");
+  const limited = mobile && quality === "low";
   const tier = tiers[quality === "lite" ? "low" : quality];
   const light = theme === "pearl", bg = light ? "#f5f5f7" : "#050505";
   useEffect(() => {
     const v = () => setHidden(document.hidden);
-    const s = () => setCovered(core.dim > 0.985);
+    const contact = route === "/" ? document.getElementById("contact") : null;
+    const s = () => setCovered(contact ? contact.getBoundingClientRect().top <= 2 : core.dim > 0.985);
+    v(); s();
     document.addEventListener("visibilitychange", v); addEventListener("scroll", s, { passive: true });
     return () => { document.removeEventListener("visibilitychange", v); removeEventListener("scroll", s); };
-  }, []);
+  }, [active, route]);
   const running = active && !hidden && !covered && !lost && !overlay;
   const target = useMemo(() => (typeof document === "undefined" ? undefined : document.body), []);
   return (
     <Canvas
-      key={quality === "ultra" || quality === "high" ? "fx" : "plain"} frameloop={running ? "always" : "never"} dpr={[1, tier.dpr]} eventSource={target} eventPrefix="client"
-      camera={{ fov: 35, position: [0, 0, 9], near: 0.05, far: 60 }} gl={{ antialias: !tier.fx, powerPreference: "high-performance" }}
+      key={quality === "ultra" || quality === "high" ? "fx" : "plain"} frameloop={!running ? "never" : limited ? "demand" : "always"} dpr={[1, tier.dpr]} eventSource={target} eventPrefix="client"
+      camera={{ fov: 35, position: [0, 0, 9], near: 0.05, far: 60 }} gl={{ antialias: !tier.fx && !limited, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
         core.progress = 1;
         if (core.intro < 0) core.intro = reduced || core.form !== "home" ? SKIP : 0;
@@ -249,10 +276,11 @@ export default function World({ active, portrait }: { active: boolean; portrait:
     >
       <color attach="background" args={[bg]} />
       <fog attach="fog" args={[bg, 9, 22]} />
-      <Input /><Studio light={light} /><Governor /><Fader />
+      {limited && running && <MobileFrames />}
+      <Input /><Studio light={light} compact={limited} /><Governor limited={limited} /><Fader />
       <directionalLight position={[-3, 5, 4]} intensity={light ? 1.2 : 0.7} />
       <Rig reduced={reduced}>
-        <LightField reduced={reduced} light={light} detail={tier.ring[0]} />
+        {!limited && <LightField reduced={reduced} light={light} detail={tier.ring[0]} />}
         <Ring segments={tier.ring} light={light} reduced={reduced} />
         <Glass on={tier.glass} light={light} />
         <Pathways light={light} />

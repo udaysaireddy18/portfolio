@@ -17,7 +17,7 @@ function detect(): Quality {
   gl.getExtension("WEBGL_lose_context")?.loseContext();
   if (/swiftshader|llvmpipe|software|basic render/i.test(name)) return "lite";
   const mem = (navigator as { deviceMemory?: number }).deviceMemory ?? 8, cores = navigator.hardwareConcurrency ?? 4;
-  if (matchMedia("(pointer: coarse)").matches) return mem <= 4 || cores <= 4 ? "low" : "medium";
+  if (matchMedia("(pointer: coarse)").matches) return mem <= 2 || cores <= 2 ? "lite" : "low";
   return cores <= 4 || mem <= 4 ? "medium" : "high";
 }
 export default function WorldMount({ portrait }: { portrait: string | null }) {
@@ -27,19 +27,20 @@ export default function WorldMount({ portrait }: { portrait: string | null }) {
   const dim = dimensions.find((d) => d.href === path);
   const form: Form | null = path === "/" ? "home" : dim && dim.id !== "identity" ? dim.id : null;
   useEffect(() => {
+    if (!met) return;
     if (!qualityChosen) { const q = detect(); if (q !== useUI.getState().quality) set({ quality: q }); if (q === "lite") { core.introDone = true; emitCore(); return; } }
     // The page's own content paints first; the engine loads when the browser is idle.
     const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 250));
     const id = idle(() => setGo(true), { timeout: 900 });
     return () => (window.cancelIdleCallback ?? clearTimeout)(id as number);
-  }, [qualityChosen, set]);
+  }, [qualityChosen, set, met]);
   useEffect(() => { if (form) { core.form = form; emitCore(); } }, [form]);
   // Pages without a scene never download the engine. Once a scene has been seen it stays mounted, paused, so going back is instant.
   if (form && !met) setMet(true);
   if (!go || !met) return null;
   return (
     <>
-      <div className="world immersive-only" aria-hidden style={{ opacity: form ? 1 : 0, pointerEvents: "none" }}><World active={!!form} portrait={portrait} /></div>
+      <div className="world immersive-only" aria-hidden style={{ opacity: form ? 1 : 0, pointerEvents: "none" }}><World route={path} active={!!form} portrait={portrait} /></div>
       {suggestion && (
         <div role="status" className="fixed bottom-4 left-4 right-4 z-50 flex flex-wrap items-center gap-3 border border-line bg-bg p-4 text-[0.9375rem] sm:right-auto">
           <span>The 3D scene is running slowly on this device.</span>

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useLoop, useReduced, useVisible } from "@/hooks";
+import { useLoop, useMedia, useReduced, useVisible } from "@/hooks";
 import type { Profile } from "@/types/content";
 import { Icon } from "@/components/ui";
 
@@ -10,12 +10,13 @@ import { Icon } from "@/components/ui";
 function Terrain({ photo }: { photo: boolean }) {
   const [canvas, visible] = useVisible<HTMLCanvasElement>();
   const reduced = useReduced();
+  const mobile = useMedia("(pointer: coarse), (max-width: 760px)");
   const draw = useCallback((time: number) => {
     const el = canvas.current;
     const ctx = el?.getContext("2d");
     if (!el || !ctx) return;
     const w = el.clientWidth, h = el.clientHeight;
-    const ratio = Math.min(devicePixelRatio, 1.6);
+    const ratio = Math.min(devicePixelRatio, mobile ? 1 : 1.6);
     if (el.width !== Math.round(w * ratio) || el.height !== Math.round(h * ratio)) {
       el.width = Math.round(w * ratio);
       el.height = Math.round(h * ratio);
@@ -27,7 +28,7 @@ function Terrain({ photo }: { photo: boolean }) {
       for (let k = 0; k < 8; k++) {
         ctx.beginPath();
         ctx.moveTo(0, h);
-        for (let i = 0; i <= w; i += 2) {
+        for (let i = 0; i <= w; i += mobile ? 3 : 2) {
           const x = i / w * 8 + k * 29 + Math.sin(t) * .05;
           let y = .51 + k * .055;
           for (let j = 1; j < 160; j *= 2.14) y += Math.sin(x * j + k * j) * .075 / j;
@@ -40,8 +41,9 @@ function Terrain({ photo }: { photo: boolean }) {
       return;
     }
     const cols = Math.min(230, Math.ceil(w / 5));
-    for (let row = 0; row < 76; row++) {
-      const z = (row / 76) ** 1.6;
+    const rows = mobile ? 44 : 76;
+    for (let row = 0; row < rows; row++) {
+      const z = (row / rows) ** 1.6;
       const step = (1 + z * 1.6) / cols;
       ctx.fillStyle = `hsla(${184 + z*83},96%,${71 + z*10}%,${.76 - z*.35})`;
       ctx.beginPath();
@@ -50,25 +52,26 @@ function Terrain({ photo }: { photo: boolean }) {
         if (x < 0 || x > 1) continue;
         const wave = Math.sin(7*x + t - z*4) * .12 + Math.sin(13*x + z*5 + t*.65) * .067;
         const y = .48 + z*.58 + wave + .11*Math.sin(x*4 + z*3);
-        const r = 1 + z * 1.3;
+        const r = (mobile ? 1.35 : 1) + z * 1.3;
         ctx.rect(x*w, y*h, r, r);
       }
       ctx.fill();
     }
-  }, [canvas, photo]);
+  }, [canvas, photo, mobile]);
+  const still = reduced || (mobile && photo);
   useEffect(() => {
-    if (!reduced || !canvas.current) return;
+    if (!still || !canvas.current) return;
     const observer = new ResizeObserver(() => draw(0));
     observer.observe(canvas.current);
     return () => observer.disconnect();
-  }, [reduced, draw, canvas]);
+  }, [still, draw, canvas]);
   const previous = useRef(-100);
   useLoop((_, t) => {
-    if (t - previous.current > .032 || t < previous.current) {
+    if (t - previous.current > (mobile ? .048 : .032) || t < previous.current) {
       previous.current = t;
-      draw(reduced ? 0 : t);
+      draw(t);
     }
-  }, visible && !reduced);
+  }, visible && !still);
   return <canvas ref={canvas} className="id-terrain" aria-hidden />;
 }
 
