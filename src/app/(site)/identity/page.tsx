@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getContent } from "@/services/content";
-import { SceneFade } from "@/components/dimensions/SceneFade";
+import { IdentityScene } from "@/components/portfolio/IdentityScene";
+import { SkillOrbit } from "@/components/portfolio/SkillOrbit";
 import { Icon } from "@/components/ui";
 import { NextDimension } from "@/components/dimensions/NextDimension";
 import Image from "next/image";
@@ -10,28 +11,16 @@ export default async function Identity() {
   const c = await getContent(), p = c.profile;
   return (
     <>
-      <section className="dim-hero wrap bio-hero" aria-labelledby="dim-title">
-        <SceneFade />
-        <div className="page-in">
-          <p className="bio-label">01 / Identity &nbsp; · &nbsp; {p.location}</p>
-          <h1 id="dim-title" className="hero-type">{p.displayName}</h1>
-          <p className="bio-roles">{p.roles.join(" + ")}</p>
-          <p className="bio-intro">{p.intro}</p>
-          <div className="flex flex-wrap gap-3">
-            <a className="btn btn-solid" href="#about">My story <span aria-hidden>↓</span></a>
-            <a className="btn" href="/api/resume">Download résumé <Icon name="external" size={15} /></a>
-          </div>
-        </div>
-      </section>
+      <IdentityScene profile={p} />
       <div className="solid relative">
         <nav className="bio-nav wrap" aria-label="About Uday">
           <a href="#about">About me</a><a href="#education">Education</a><a href="#skills">Skills</a>
         </nav>
-        <section id="about" className="bio-section wrap" aria-labelledby="ambition">
+        <section id="about" className="bio-section wrap rise" aria-labelledby="ambition">
           <div className="bio-grid">
             <article className="bio-vision">
               <p className="bio-label">About me</p>
-              <h2 id="ambition" className="editorial">{p.ambitions}</h2>
+              <h2 id="ambition" className="editorial">{p.intro}</h2>
               <ul>{c.interests.map(i => <li key={i}>{i}</li>)}</ul>
             </article>
             {p.currentlyLearning && <article className="bio-learning">
@@ -42,7 +31,7 @@ export default async function Identity() {
             </article>}
             <article className="bio-camera">
               <div className="bio-lens" aria-hidden />
-              <h3>Behind the camera</h3><p>{p.photographyInterest}</p>
+              <h3>Behind the camera</h3><p>{p.tagline[1]}</p><a href="/perspective" className="mt-4 inline-flex items-center gap-2 text-accent">Explore Perspective <Icon name="arrow" size={16} /></a>
             </article>
           </div>
         </section>
@@ -50,10 +39,10 @@ export default async function Identity() {
           <p className="bio-label">Education &amp; experience</p>
           <h2 id="edu" className="ach-heading">My <span>journey</span></h2>
           <div className="bio-path">
-            {c.education.map(e => (
+            {c.education.map((e,i) => (
               <details key={e.id} open={e.status === "current"} className="bio-stop" data-status={e.status}>
                 <summary>
-                  <span className="bio-date">{e.period}</span>
+                  <span className="bio-date"><b aria-hidden>0{i+1}</b>{e.period}</span>
                   <span><strong>{e.degree}</strong><span className="block text-fg2">{e.field}</span><span className="block text-sm text-mute">{e.institution}</span></span>
                   <Icon name="plus" />
                 </summary>
@@ -69,11 +58,7 @@ export default async function Identity() {
         <section id="skills" className="bio-section wrap" aria-labelledby="tech">
           <p className="bio-label">Technical background</p>
           <h2 id="tech" className="ach-heading">Skills <span>&amp; tools</span></h2>
-          <dl className="bio-tools">{c.skills.map((s,i) =>
-            <div key={s.id}>
-              <dt><span aria-hidden>{["{ }", "</>", "DB", "⌘", "✳"][i] ?? "+"}</span>{s.id === "additional" ? "Creative & analytical" : s.name}</dt>
-              <dd><ul>{s.skills.map(skill => <li key={skill}>{skill}</li>)}</ul></dd>
-            </div>)}</dl>
+          <SkillOrbit groups={c.skills} />
         </section>
       </div>
       <NextDimension from="identity" />

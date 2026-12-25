@@ -33,7 +33,7 @@ export function Shell({ items, portrait }: { items: NavItem[]; portrait: string 
       const control = e.target.closest("a, button, summary");
       if (!control || control.closest("[data-sound-toggle], [role=switch]")) return;
       if (control.closest(".slide-controls")) return;
-      if (control.closest(".credential, .ach-modal, .gallery-wall") || control.matches('a[href="/perspective"]')) playCue("shutter");
+      if (control.closest(".credential, .ach-modal, .gallery-wall, .id-switch button:last-child") || control.matches('a[href="/perspective"]')) playCue("shutter");
       else if (control.matches("summary, a[download], a[href='/api/resume'], button[type=submit]")) playCue("glass");
       else playCue(control.matches("a") ? "travel" : "interface");
     };
@@ -97,7 +97,7 @@ export function Shell({ items, portrait }: { items: NavItem[]; portrait: string 
     <>
       <a href="#main" className="fixed left-3 top-3 z-[80] -translate-y-24 bg-fg px-4 py-3 text-bg focus:translate-y-0">Skip to content</a>
       {use3D && <World portrait={portrait} />}
-      {ui.ready && ui.mode === "immersive" && ui.quality === "lite" && (path === "/" || dimensions.some(d => d.href === path)) && <LiteArtwork identity={path === "/identity" ? portrait : null} home={path === "/"} achievements={path === "/achievements"} />}
+      {ui.ready && ui.mode === "immersive" && ui.quality === "lite" && path !== "/identity" && (path === "/" || dimensions.some(d => d.href === path)) && <LiteArtwork identity={null} home={path === "/"} achievements={path === "/achievements"} />}
       <header className={cn("fixed inset-x-0 top-0 z-40 transition-colors duration-500", scrolled && "border-b border-line bg-bg")}>
         <div className="wrap flex h-16 items-center justify-between gap-4">
           <Link href="/" className="flex min-h-11 items-center gap-3 font-display text-[0.9375rem] font-medium text-fg" aria-label="Uday Sai Reddy, home">

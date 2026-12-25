@@ -41,3 +41,16 @@ test("scrolling enters each chapter at the top and ends at Communication", async
     await page.waitForTimeout(200); // Start a new gesture after the previous wheel burst.
   }
 });
+
+test("Identity switches scenes and lets visitors explore skills @mobile", async ({ page }) => {
+  await prefs(page);
+  await page.goto("/identity");
+  const photo = page.getByRole("button", { name: "Photographer" });
+  await photo.click();
+  await expect(photo).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".id-scene")).toHaveAttribute("data-lens", "true");
+  await page.getByRole("button", { name: "Software Developer" }).click();
+  await expect(photo).toHaveAttribute("aria-pressed", "false");
+  await page.getByRole("button", { name: /Development tools/ }).click();
+  await expect(page.locator(".skill-system")).toContainText("VS Code");
+});

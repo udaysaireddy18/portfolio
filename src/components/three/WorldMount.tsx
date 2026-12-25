@@ -25,7 +25,7 @@ export default function WorldMount({ portrait }: { portrait: string | null }) {
   const { quality, qualityChosen, suggestion, set } = useUI();
   const [go, setGo] = useState(false), [met, setMet] = useState(false);
   const dim = dimensions.find((d) => d.href === path);
-  const form: Form | null = path === "/" ? "home" : dim ? dim.id : null;
+  const form: Form | null = path === "/" ? "home" : dim && dim.id !== "identity" ? dim.id : null;
   useEffect(() => {
     if (!qualityChosen) { const q = detect(); if (q !== useUI.getState().quality) set({ quality: q }); if (q === "lite") { core.introDone = true; emitCore(); return; } }
     // The page's own content paints first; the engine loads when the browser is idle.
